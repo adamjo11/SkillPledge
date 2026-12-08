@@ -1,0 +1,80 @@
+@model Project
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<a asp-action="Index" class="link-secondary text-decoration-none">&larr; All projects</a>
+
+<article class="mt-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1>@Model.Title</h1>
+            <p class="text-muted mb-0">Posted by @Model.Owner.UserName</p>
+        </div>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+            <section class="card">
+                <div class="card-body">
+                    <h2 class="h4">About this project</h2>
+                    <p class="mb-0">@Model.Description</p>
+                </div>
+            </section>
+
+            <section class="mt-4">
+                <h2 class="h4">Pledges (@Model.Pledges.Count)</h2>
+                @if (Model.Pledges.Count == 0)
+                {
+                    <p class="text-muted">No one has pledged support yet.</p>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var pledge in Model.Pledges.OrderByDescending(item => item.CreatedAt))
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <strong>@pledge.User.UserName</strong>
+                                    <span class="text-nowrap">@pledge.Hours hours</span>
+                                </div>
+                                <div class="small text-muted">Offering @pledge.Skill.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(pledge.Message))
+                                {
+                                    <p class="mb-0 mt-2">@pledge.Message</p>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Skills needed</h2>
+                    @if (Model.SkillsNeeded.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No specific skills listed.</p>
+                    }
+                    else
+                    {
+                        @foreach (var skill in Model.SkillsNeeded)
+                        {
+                            <span class="badge rounded-pill text-bg-light border me-1 mb-1">@skill.Name</span>
+                        }
+                    }
+                    @if (Model.Deadline.HasValue)
+                    {
+                        <hr />
+                        <div class="small text-muted">Deadline</div>
+                        <div>@Model.Deadline.Value.ToString("MMMM d, yyyy")</div>
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</article>
