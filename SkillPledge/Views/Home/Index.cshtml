@@ -1,8 +1,89 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
+    <h1 class="display-5 fw-bold">Back projects with knowledge, not money</h1>
+    <p class="lead col-lg-8">
+        On SkillPledge, students post projects that need skills. Students from other fields back them
+        with their knowledge and time – a pledge is one skill plus the hours you offer.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Projects" asp-action="Index" class="btn btn-primary btn-lg">Browse projects</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Projects" asp-action="Create" class="btn btn-outline-primary btn-lg">Post a project</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">Join SkillPledge</a>
+        }
+    </div>
 </div>
+
+@* Live numbers *@
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-5 text-center">
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.ProjectCount</div>
+            <div class="text-muted small">Projects</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold text-success">@Model.OpenProjectCount</div>
+            <div class="text-muted small">Open projects</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.PledgeCount</div>
+            <div class="text-muted small">Pledges</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.TotalHours</div>
+            <div class="text-muted small">Hours of knowledge offered</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Newest open projects</h2>
+    <a asp-controller="Projects" asp-action="Index">See all projects →</a>
+</div>
+
+@if (!Model.NewestOpenProjects.Any())
+{
+    <div class="alert alert-info">No open projects at the moment.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var project in Model.NewestOpenProjects)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">
+                            <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="stretched-link text-decoration-none">@project.Title</a>
+                        </h5>
+                        <p class="card-text small mb-2">
+                            <span class="text-muted">By @(project.Owner?.UserName ?? "unknown") ·</span>
+                            <partial name="_DeadlineInfo" model="project" />
+                        </p>
+                        <div class="mb-3">
+                            <partial name="_SkillChips" model="project" />
+                        </div>
+                        <div class="mt-auto">
+                            <partial name="_SkillsProgress" model="project" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

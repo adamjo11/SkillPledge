@@ -8,5 +8,6 @@ public class ProjectIndexViewModel
     public List<Project> Projects { get; set; } = [];
     public string? Search { get; set; }
     public int? SkillId { get; set; }
+    public string Sort { get; set; } = "newest";
     public List<Skill> Skills { get; set; } = [];
 }
