@@ -1,23 +1,50 @@
-@model IEnumerable<Project>
+@model ProjectIndexViewModel
 
 @{
     ViewData["Title"] = "Projects";
+    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.SkillId is not null;
 }
 
-<h1 class="mb-4">Projects</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Projects</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">Post a project</a>
+    }
+</div>
 
-@if (!Model.Any())
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search title or description" aria-label="Search" />
+    </div>
+    <div class="col-md-4">
+        <select name="skillId" class="form-select" aria-label="Filter by skill"
+                asp-items="@(new SelectList(Model.Skills, nameof(Skill.Id), nameof(Skill.Name), Model.SkillId))">
+            <option value="">All skills</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+        @if (filtered)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Clear filters">✕</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Projects.Any())
 {
     <div class="alert alert-info">No projects found</div>
 }
 else
 {
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        @foreach (var project in Model)
+        @foreach (var project in Model.Projects)
         {
+            var coveredIds = project.Pledges.Select(p => p.SkillId).ToHashSet();
             <div class="col">
                 <div class="card h-100 shadow-sm">
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h5 class="card-title mb-0">
                                 <a asp-action="Details" asp-route-id="@project.Id" class="stretched-link text-decoration-none">@project.Title</a>
@@ -27,11 +54,15 @@ else
                         <p class="card-text text-muted small mb-2">
                             By @(project.Owner?.UserName ?? "unknown") · Deadline @project.Deadline.ToString("d MMM yyyy")
                         </p>
-                        <div>
+                        <div class="mb-3">
                             @foreach (var skill in project.SkillsNeeded.OrderBy(s => s.Name))
                             {
-                                <span class="badge rounded-pill text-bg-light border me-1 mb-1">@skill.Name</span>
+                                var isCovered = coveredIds.Contains(skill.Id);
+                                <span class="badge rounded-pill border me-1 mb-1 @(isCovered ? "text-bg-success" : "text-bg-light")">@(isCovered ? "✓ " : "")@skill.Name</span>
                             }
+                        </div>
+                        <div class="mt-auto">
+                            <partial name="_SkillsProgress" model="project" />
                         </div>
                     </div>
                 </div>

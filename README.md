@@ -24,16 +24,30 @@ Scrum Master (all teams): Ena Matanović, EFOS
 
 | # | User story | MoSCoW | Sprint |
 |---|---|---|---|
-| US1 | Register and log in | Must | S1 |
-| US2 | Post a project | Must | S2 |
-| US3 | Browse open projects | Must | S1 |
-| US4 | Edit or delete my project | Must | S2 |
-| US5 | Offer knowledge – pledge | Should | S2 |
-| US6 | Skills covered progress | Should | S2 |
-| US7 | Search by skill | Could | S3 |
+| US1 | Register and log in ✅ | Must | S1 |
+| US2 | Post a project ✅ | Must | S2 |
+| US3 | Browse open projects ✅ | Must | S1 |
+| US4 | Edit or delete my project ✅ | Must | S2 |
+| US5 | Offer knowledge – pledge ✅ | Should | S2 |
+| US6 | Skills covered progress ✅ | Should | S2 |
+| US7 | Search by skill ✅ | Could | S3 |
 | US8 | My projects and pledges | Could | S3 |
 
 Won't have this time: money payments, chat, mobile app, ratings.
+
+## Sprint 2 – CRUD and pledges
+
+| Page | Rules |
+|---|---|
+| `/Projects/Create` | Logged-in users only · title, description and at least one skill required · deadline in the future |
+| `/Projects` and `/Projects/Details/{id}` | Everyone can browse · search by title/description, filter by skill |
+| `/Projects/Edit/{id}` | Only the owner · can also change the status |
+| `/Projects/Delete/{id}` | Only the owner · confirmation page · its pledges are deleted too |
+| `/Pledges/Create?projectId={id}` | Offer a skill the project needs + hours (1–200) + message · not your own project · only Open projects |
+| Withdraw | Only your own pledge, on the project page |
+
+"X of Y skills covered" progress bar on the list and the project page; covered skills are marked with ✓.
+No database changes in Sprint 2, so no new migration.
 
 ## How to run
 
