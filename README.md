@@ -31,7 +31,7 @@ Scrum Master (all teams): Ena Matanović, EFOS
 | US5 | Offer knowledge – pledge ✅ | Should | S2 |
 | US6 | Skills covered progress ✅ | Should | S2 |
 | US7 | Search by skill ✅ | Could | S3 |
-| US8 | My projects and pledges | Could | S3 |
+| US8 | My projects and pledges ✅ | Could | S3 |
 
 Won't have this time: money payments, chat, mobile app, ratings.
 
@@ -48,6 +48,27 @@ Won't have this time: money payments, chat, mobile app, ratings.
 
 "X of Y skills covered" progress bar on the list and the project page; covered skills are marked with ✓.
 No database changes in Sprint 2, so no new migration.
+
+## Sprint 3 – final version
+
+**QA – bugs fixed**
+- No pledges after the project deadline (button hidden and checked on the server)
+- No duplicate pledges: one student offers a skill to a project only once
+- When editing, the deadline cannot be moved into the past
+- Friendly "Page not found" page and a friendlier error page
+
+**Refactoring**
+- Project rules (deadline passed, days left, skills covered, total hours) in one place: `Models/ProjectRules.cs`
+- Shared partial views: `_SkillChips`, `_DeadlineInfo`, `_SkillsProgress`
+
+**Finishing touches**
+- **My SkillPledge** (`/Dashboard`): my projects with progress, the knowledge I offered, hour totals
+- Home page with live numbers and the newest open projects
+- "12 days left" on every project (orange in the last week, red when passed)
+- Sort projects: newest, deadline soonest, most pledges
+- [TESTING.md](TESTING.md): QA checklist and bug report template · [PROMPTS.md](PROMPTS.md): AI prompts
+
+No database changes in Sprint 3, so no new migration.
 
 ## How to run
 

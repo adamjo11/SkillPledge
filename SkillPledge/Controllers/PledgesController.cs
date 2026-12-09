@@ -35,6 +35,14 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
 
         var model = new PledgeFormViewModel { ProjectId = project.Id };
         FillProject(model, project);
+
+        // Nothing left to offer: every needed skill is already pledged by this student
+        if (model.AvailableSkills.Count == 0)
+        {
+            TempData["Warning"] = "You have already offered every skill this project needs.";
+            return RedirectToAction("Details", "Projects", new { id = project.Id });
+        }
+
         return View(model);
     }
 
@@ -49,6 +57,7 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
             return NotFound();
         }
 
+        // Checked again on the server: owner, status and deadline
         var problem = CheckCanPledge(project);
         if (problem is not null)
         {
@@ -56,10 +65,20 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
             return RedirectToAction("Details", "Projects", new { id = project.Id });
         }
 
-        // Only a skill this project needs can be pledged
-        if (model.SkillId is not null && !project.SkillsNeeded.Any(s => s.Id == model.SkillId))
+        var userId = userManager.GetUserId(User)!;
+
+        if (model.SkillId is not null)
         {
-            ModelState.AddModelError(nameof(model.SkillId), "Choose one of the skills this project needs.");
+            // Only a skill this project needs can be pledged
+            if (!project.SkillsNeeded.Any(s => s.Id == model.SkillId))
+            {
+                ModelState.AddModelError(nameof(model.SkillId), "Choose one of the skills this project needs.");
+            }
+            // No duplicate pledges: one student offers a skill to a project only once
+            else if (project.Pledges.Any(p => p.UserId == userId && p.SkillId == model.SkillId))
+            {
+                ModelState.AddModelError(nameof(model.SkillId), "You have already offered this skill to this project.");
+            }
         }
 
         if (!ModelState.IsValid)
@@ -71,7 +90,7 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         context.Pledges.Add(new Pledge
         {
             ProjectId = project.Id,
-            UserId = userManager.GetUserId(User)!,
+            UserId = userId,
             SkillId = model.SkillId!.Value,
             Hours = model.Hours,
             Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim()
@@ -82,10 +101,10 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         return RedirectToAction("Details", "Projects", new { id = project.Id });
     }
 
-    // POST: /Pledges/Withdraw/7 – only your own pledge
+    // POST: /Pledges/Withdraw/7 – only your own pledge; returnUrl brings you back (e.g. to My SkillPledge)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Withdraw(int id)
+    public async Task<IActionResult> Withdraw(int id, string? returnUrl)
     {
         var pledge = await context.Pledges.FirstOrDefaultAsync(p => p.Id == id);
         if (pledge is null)
@@ -102,6 +121,12 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         await context.SaveChangesAsync();
 
         TempData["Success"] = "Your pledge was withdrawn.";
+
+        if (Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
         return RedirectToAction("Details", "Projects", new { id = pledge.ProjectId });
     }
 
@@ -109,6 +134,8 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         context.Projects
             .AsNoTracking()
             .Include(p => p.SkillsNeeded)
+            .Include(p => p.Pledges)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id);
 
     // Returns a warning text when the current user may not pledge, otherwise null
@@ -124,12 +151,22 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
             return "Only open projects accept pledges.";
         }
 
+        if (project.IsDeadlinePassed())
+        {
+            return "The deadline of this project has passed, so it does not accept pledges any more.";
+        }
+
         return null;
     }
 
-    private static void FillProject(PledgeFormViewModel model, Project project)
+    // Project title and the skills this student has not offered yet
+    private void FillProject(PledgeFormViewModel model, Project project)
     {
+        var userId = userManager.GetUserId(User);
         model.ProjectTitle = project.Title;
-        model.AvailableSkills = project.SkillsNeeded.OrderBy(s => s.Name).ToList();
+        model.AvailableSkills = project.SkillsNeeded
+            .Where(s => !project.Pledges.Any(p => p.UserId == userId && p.SkillId == s.Id))
+            .OrderBy(s => s.Name)
+            .ToList();
     }
 }

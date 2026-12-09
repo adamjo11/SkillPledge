@@ -10,8 +10,8 @@ namespace SkillPledge.Controllers;
 
 public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
 {
-    // GET: /Projects?search=...&skillId=... – cards, newest first, with search and skill filter
-    public async Task<IActionResult> Index(string? search, int? skillId)
+    // GET: /Projects?search=...&skillId=...&sort=... – cards with search, skill filter and sort
+    public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
     {
         IQueryable<Project> query = context.Projects
             .AsNoTracking()
@@ -30,11 +30,20 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             query = query.Where(p => p.SkillsNeeded.Any(s => s.Id == skillId));
         }
 
+        // newest (default), deadline = soonest first, pledges = most pledges first
+        query = sort switch
+        {
+            "deadline" => query.OrderBy(p => p.Deadline).ThenByDescending(p => p.CreatedAt),
+            "pledges" => query.OrderByDescending(p => p.Pledges.Count).ThenByDescending(p => p.CreatedAt),
+            _ => query.OrderByDescending(p => p.CreatedAt)
+        };
+
         var model = new ProjectIndexViewModel
         {
-            Projects = await query.OrderByDescending(p => p.CreatedAt).AsSplitQuery().ToListAsync(),
+            Projects = await query.AsSplitQuery().ToListAsync(),
             Search = search,
             SkillId = skillId,
+            Sort = sort is "deadline" or "pledges" ? sort : "newest",
             Skills = await context.Skills.AsNoTracking().OrderBy(s => s.Name).ToListAsync()
         };
 
@@ -72,7 +81,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
     {
         var model = new ProjectFormViewModel
         {
-            Deadline = DateOnly.FromDateTime(DateTime.Today.AddDays(30))
+            Deadline = ProjectRules.Today.AddDays(30)
         };
         await LoadSkillsAsync(model);
         return View(model);
@@ -86,7 +95,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
     {
         model.Id = 0;
 
-        if (model.Deadline <= DateOnly.FromDateTime(DateTime.Today))
+        if (model.Deadline <= ProjectRules.Today)
         {
             ModelState.AddModelError(nameof(model.Deadline), "The deadline must be in the future.");
         }
@@ -174,6 +183,13 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         }
 
         model.Id = id;
+
+        // The deadline cannot be moved into the past (an unchanged old deadline is allowed)
+        if (model.Deadline != project.Deadline && model.Deadline < ProjectRules.Today)
+        {
+            ModelState.AddModelError(nameof(model.Deadline), "The deadline cannot be moved into the past.");
+        }
+
         var skills = await GetSelectedSkillsAsync(model);
 
         if (!ModelState.IsValid)

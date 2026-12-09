@@ -1,14 +1,39 @@
-using Microsoft.AspNetCore.Mvc;
-using SkillPledge.Models;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SkillPledge.Data;
+using SkillPledge.Models;
+using SkillPledge.ViewModels;
 
 namespace SkillPledge.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(ApplicationDbContext context) : Controller
     {
-        public IActionResult Index()
+        // GET: / – live numbers and the newest open projects
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var today = ProjectRules.Today;
+
+            var model = new HomeViewModel
+            {
+                ProjectCount = await context.Projects.CountAsync(),
+                OpenProjectCount = await context.Projects
+                    .CountAsync(p => p.Status == ProjectStatus.Open && p.Deadline >= today),
+                PledgeCount = await context.Pledges.CountAsync(),
+                TotalHours = await context.Pledges.SumAsync(p => p.Hours),
+                NewestOpenProjects = await context.Projects
+                    .AsNoTracking()
+                    .Include(p => p.Owner)
+                    .Include(p => p.SkillsNeeded)
+                    .Include(p => p.Pledges)
+                    .Where(p => p.Status == ProjectStatus.Open && p.Deadline >= today)
+                    .OrderByDescending(p => p.CreatedAt)
+                    .Take(3)
+                    .AsSplitQuery()
+                    .ToListAsync()
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()
@@ -20,6 +45,14 @@ namespace SkillPledge.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        // Friendly page for status codes without content, e.g. 404 (see UseStatusCodePagesWithReExecute)
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult HttpStatus(int code)
+        {
+            Response.StatusCode = code;
+            return code == StatusCodes.Status404NotFound ? View("NotFound") : View("StatusError", code);
         }
     }
 }

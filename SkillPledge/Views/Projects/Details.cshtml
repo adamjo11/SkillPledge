@@ -5,7 +5,6 @@
     ViewData["Title"] = Model.Title;
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var isOwner = userId is not null && userId == Model.OwnerId;
-    var coveredIds = Model.Pledges.Select(p => p.SkillId).ToHashSet();
 }
 
 <nav aria-label="breadcrumb">
@@ -28,30 +27,31 @@
         </div>
     }
 </div>
-<p class="text-muted">
-    By @(Model.Owner?.UserName ?? "unknown") · Deadline @Model.Deadline.ToString("d MMM yyyy")
+<p>
+    <span class="text-muted">By @(Model.Owner?.UserName ?? "unknown") · Deadline @Model.Deadline.ToString("d MMM yyyy") ·</span>
+    <partial name="_DeadlineInfo" model="Model" />
 </p>
 
 <p style="white-space: pre-line">@Model.Description</p>
 
 <h2 class="h5 mt-4">Skills needed</h2>
 <div class="mb-2">
-    @foreach (var skill in Model.SkillsNeeded.OrderBy(s => s.Name))
-    {
-        var isCovered = coveredIds.Contains(skill.Id);
-        <span class="badge rounded-pill border me-1 mb-1 @(isCovered ? "text-bg-success" : "text-bg-light")">@(isCovered ? "✓ " : "")@skill.Name</span>
-    }
+    <partial name="_SkillChips" model="Model" />
 </div>
 <div class="mb-4" style="max-width: 400px">
     <partial name="_SkillsProgress" model="Model" />
 </div>
 
-@* Offer knowledge: not for the owner, only for open projects *@
+@* Offer knowledge: not for the owner, only for open projects before the deadline *@
 @if (!isOwner)
 {
     if (Model.Status != ProjectStatus.Open)
     {
         <p class="text-muted">This project does not accept pledges any more.</p>
+    }
+    else if (Model.IsDeadlinePassed())
+    {
+        <p class="text-muted">The deadline has passed, so this project does not accept pledges any more.</p>
     }
     else if (userId is null)
     {
@@ -102,7 +102,7 @@ else
         <tfoot>
             <tr>
                 <th colspan="2">Total</th>
-                <th class="text-end">@Model.Pledges.Sum(p => p.Hours)</th>
+                <th class="text-end">@Model.TotalHours()</th>
                 <th colspan="2"></th>
             </tr>
         </tfoot>

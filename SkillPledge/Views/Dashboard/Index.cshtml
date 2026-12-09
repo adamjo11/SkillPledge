@@ -1,0 +1,115 @@
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "My SkillPledge";
+    var returnUrl = Url.Action("Index", "Dashboard");
+}
+
+<h1 class="mb-4">My SkillPledge</h1>
+
+@* My totals *@
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-5 text-center">
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.MyProjects.Count</div>
+            <div class="text-muted small">My projects</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.HoursReceived</div>
+            <div class="text-muted small">Hours offered to my projects</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.MyPledges.Count</div>
+            <div class="text-muted small">My pledges</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="border rounded-3 p-3 h-100">
+            <div class="fs-2 fw-bold">@Model.HoursOffered</div>
+            <div class="text-muted small">Hours I offered</div>
+        </div>
+    </div>
+</div>
+
+@* My projects with their progress *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">My projects</h2>
+    <a asp-controller="Projects" asp-action="Create" class="btn btn-primary btn-sm">Post a project</a>
+</div>
+
+@if (!Model.MyProjects.Any())
+{
+    <p class="text-muted mb-5">You have not posted a project yet.</p>
+}
+else
+{
+    <div class="list-group mb-5">
+        @foreach (var project in Model.MyProjects)
+        {
+            <div class="list-group-item">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="fw-semibold text-decoration-none">@project.Title</a>
+                        <partial name="_StatusBadge" model="project.Status" />
+                    </div>
+                    <div class="small">
+                        <partial name="_DeadlineInfo" model="project" />
+                        <a asp-controller="Projects" asp-action="Edit" asp-route-id="@project.Id" class="ms-2">Edit</a>
+                    </div>
+                </div>
+                <div style="max-width: 500px">
+                    <partial name="_SkillsProgress" model="project" />
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@* The knowledge I offered *@
+<h2 class="h4 mb-3">Knowledge I offered</h2>
+
+@if (!Model.MyPledges.Any())
+{
+    <p class="text-muted">You have not offered your knowledge yet. <a asp-controller="Projects" asp-action="Index">Find a project</a>.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Project</th>
+                <th>Skill</th>
+                <th class="text-end">Hours</th>
+                <th>Offered on</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pledge in Model.MyPledges)
+            {
+                <tr>
+                    <td><a asp-controller="Projects" asp-action="Details" asp-route-id="@pledge.ProjectId">@pledge.Project?.Title</a></td>
+                    <td>@pledge.Skill?.Name</td>
+                    <td class="text-end">@pledge.Hours</td>
+                    <td class="text-muted">@pledge.CreatedAt.ToString("d MMM yyyy")</td>
+                    <td class="text-end">
+                        <form asp-controller="Pledges" asp-action="Withdraw" asp-route-id="@pledge.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total</th>
+                <th class="text-end">@Model.HoursOffered</th>
+                <th colspan="2"></th>
+            </tr>
+        </tfoot>
+    </table>
+}

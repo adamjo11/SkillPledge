@@ -31,6 +31,9 @@ else
     app.UseHsts();
 }
 
+// Friendly pages for 404 and other status codes without content
+app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
