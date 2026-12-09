@@ -1,5 +1,7 @@
 # SkillPledge
 
+**SkillPledge is a crowdfunding platform where students back each other's projects with their knowledge and time instead of money.**
+
 Students post projects that need skills, and students from other fields back them with knowledge and time instead of money.
 A pledge is one skill plus a number of hours offered to a project.
 
@@ -114,4 +116,12 @@ Replace `[PASSWORD]` with your own strong password (at least 8 characters with u
 
 ## Where we used AI
 
--
+| Where | AI assistant | What it did | What we did |
+|---|---|---|---|
+| Sprint 1 – foundation | Claude (Anthropic) | Wrote `.github/copilot-instructions.md` (team rules for Copilot), the models `Project`, `Skill`, `Pledge`, the `ApplicationDbContext` relationships, `DbSeeder` with demo data and the first Projects pages ("Plan B" from AGENT_PROMPTS.md) | Created the migration `AddSkillPledgeDomain` in Visual Studio, ran the app and checked every acceptance criterion of US1 and US3 in the browser |
+| Sprint 1 – README | Claude | Wrote the "How to run" section, the backlog table and this README | Checked and edited the texts |
+| Sprint 2 – CRUD and pledges | Claude | Wrote Create / Edit / Delete with view models, the owner checks, `PledgesController`, the skills-covered progress bar, search and filter | Tested the full path in the browser: post, edit, pledge, withdraw, delete |
+| Sprint 3 – QA and polish | Claude | Fixed rule gaps (deadline, duplicate pledges), added `ProjectRules.cs`, My SkillPledge, the home page numbers, sorting, the friendly 404 page and `TESTING.md` | Tested with `TESTING.md` |
+| Setup and debugging | Claude | Explained the Visual Studio workloads, Git in Visual Studio and why the migration command failed | Followed the steps and reported the errors |
+
+**How we worked with AI:** every change went through a pull request, was built and tested in Visual Studio before merging, and we asked for explanations of code we did not understand. Prompts that worked well are in [PROMPTS.md](PROMPTS.md).
