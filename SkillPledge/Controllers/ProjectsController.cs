@@ -1,22 +1,44 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge.Data;
+using SkillPledge.Models;
+using SkillPledge.ViewModels;
 
 namespace SkillPledge.Controllers;
 
-public class ProjectsController(ApplicationDbContext context) : Controller
+public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
 {
-    // GET: /Projects – all projects as cards, newest first
-    public async Task<IActionResult> Index()
+    // GET: /Projects?search=...&skillId=... – cards, newest first, with search and skill filter
+    public async Task<IActionResult> Index(string? search, int? skillId)
     {
-        var projects = await context.Projects
+        IQueryable<Project> query = context.Projects
             .AsNoTracking()
             .Include(p => p.Owner)
             .Include(p => p.SkillsNeeded)
-            .OrderByDescending(p => p.CreatedAt)
-            .ToListAsync();
+            .Include(p => p.Pledges);
 
-        return View(projects);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p => p.Title.Contains(term) || p.Description.Contains(term));
+        }
+
+        if (skillId is not null)
+        {
+            query = query.Where(p => p.SkillsNeeded.Any(s => s.Id == skillId));
+        }
+
+        var model = new ProjectIndexViewModel
+        {
+            Projects = await query.OrderByDescending(p => p.CreatedAt).AsSplitQuery().ToListAsync(),
+            Search = search,
+            SkillId = skillId,
+            Skills = await context.Skills.AsNoTracking().OrderBy(s => s.Name).ToListAsync()
+        };
+
+        return View(model);
     }
 
     // GET: /Projects/Details/5 – description and pledges; unknown id returns 404
@@ -42,5 +64,207 @@ public class ProjectsController(ApplicationDbContext context) : Controller
         }
 
         return View(project);
+    }
+
+    // GET: /Projects/Create
+    [Authorize]
+    public async Task<IActionResult> Create()
+    {
+        var model = new ProjectFormViewModel
+        {
+            Deadline = DateOnly.FromDateTime(DateTime.Today.AddDays(30))
+        };
+        await LoadSkillsAsync(model);
+        return View(model);
+    }
+
+    // POST: /Projects/Create
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProjectFormViewModel model)
+    {
+        model.Id = 0;
+
+        if (model.Deadline <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            ModelState.AddModelError(nameof(model.Deadline), "The deadline must be in the future.");
+        }
+
+        var skills = await GetSelectedSkillsAsync(model);
+
+        if (!ModelState.IsValid)
+        {
+            await LoadSkillsAsync(model);
+            return View(model);
+        }
+
+        var project = new Project
+        {
+            Title = model.Title.Trim(),
+            Description = model.Description.Trim(),
+            Deadline = model.Deadline,
+            Status = ProjectStatus.Open,
+            OwnerId = userManager.GetUserId(User)!,
+            SkillsNeeded = skills
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = $"Project \"{project.Title}\" was posted.";
+        return RedirectToAction(nameof(Details), new { id = project.Id });
+    }
+
+    // GET: /Projects/Edit/5 – only the owner
+    [Authorize]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var project = await context.Projects
+            .AsNoTracking()
+            .Include(p => p.SkillsNeeded)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        var model = new ProjectFormViewModel
+        {
+            Id = project.Id,
+            Title = project.Title,
+            Description = project.Description,
+            Deadline = project.Deadline,
+            Status = project.Status,
+            SelectedSkillIds = project.SkillsNeeded.Select(s => s.Id).ToList()
+        };
+        await LoadSkillsAsync(model);
+        return View(model);
+    }
+
+    // POST: /Projects/Edit/5 – only the owner, can also change the status
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, ProjectFormViewModel model)
+    {
+        var project = await context.Projects
+            .Include(p => p.SkillsNeeded)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        model.Id = id;
+        var skills = await GetSelectedSkillsAsync(model);
+
+        if (!ModelState.IsValid)
+        {
+            await LoadSkillsAsync(model);
+            return View(model);
+        }
+
+        project.Title = model.Title.Trim();
+        project.Description = model.Description.Trim();
+        project.Deadline = model.Deadline;
+        project.Status = model.Status;
+
+        // Replace the needed skills with the selection
+        project.SkillsNeeded.Clear();
+        project.SkillsNeeded.AddRange(skills);
+
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = "Your changes were saved.";
+        return RedirectToAction(nameof(Details), new { id = project.Id });
+    }
+
+    // GET: /Projects/Delete/5 – confirmation page, only the owner
+    [Authorize]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var project = await context.Projects
+            .AsNoTracking()
+            .Include(p => p.Pledges)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        return View(project);
+    }
+
+    // POST: /Projects/Delete/5 – its pledges are deleted too (cascade)
+    [HttpPost, ActionName("Delete")]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var project = await context.Projects.FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        context.Projects.Remove(project);
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = $"Project \"{project.Title}\" was deleted.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Loads the selected skills and adds a model error if one does not exist
+    private async Task<List<Skill>> GetSelectedSkillsAsync(ProjectFormViewModel model)
+    {
+        var ids = model.SelectedSkillIds.Distinct().ToList();
+        var skills = await context.Skills.Where(s => ids.Contains(s.Id)).ToListAsync();
+
+        if (skills.Count != ids.Count)
+        {
+            ModelState.AddModelError(nameof(model.SelectedSkillIds), "Choose skills from the list.");
+        }
+
+        return skills;
+    }
+
+    private async Task LoadSkillsAsync(ProjectFormViewModel model)
+    {
+        model.AvailableSkills = await context.Skills.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
     }
 }

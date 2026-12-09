@@ -1,0 +1,58 @@
+@model ProjectFormViewModel
+
+@* Shared by Create and Edit *@
+<form asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@(Model.IsNew ? (int?)null : Model.Id)" method="post" style="max-width: 700px">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Deadline" class="form-label"></label>
+        <input asp-for="Deadline" type="date" class="form-control" style="max-width: 220px" />
+        <span asp-validation-for="Deadline" class="text-danger"></span>
+    </div>
+
+    @if (!Model.IsNew)
+    {
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<ProjectStatus>()" class="form-select" style="max-width: 220px"></select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+    }
+
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">Skills needed</legend>
+        @foreach (var skill in Model.AvailableSkills)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="SelectedSkillIds" id="skill-@skill.Id"
+                       value="@skill.Id" checked="@Model.SelectedSkillIds.Contains(skill.Id)" />
+                <label class="form-check-label" for="skill-@skill.Id">@skill.Name</label>
+            </div>
+        }
+        <div><span asp-validation-for="SelectedSkillIds" class="text-danger"></span></div>
+    </fieldset>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@(Model.IsNew ? "Post project" : "Save changes")</button>
+        @if (Model.IsNew)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        }
+        else
+        {
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+        }
+    </div>
+</form>
