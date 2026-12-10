@@ -6,7 +6,8 @@ public class ProjectImageStore(IWebHostEnvironment environment)
 {
     public const long MaxBytes = 2 * 1024 * 1024; // 2 MB
 
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+    // Formats every modern browser can show (.jfif is how Windows often saves downloaded JPGs)
+    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".jfif", ".png", ".webp", ".gif", ".avif"];
 
     private string Folder => Path.Combine(environment.WebRootPath, "uploads", "projects");
 
@@ -15,9 +16,14 @@ public class ProjectImageStore(IWebHostEnvironment environment)
     {
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
+        if (extension is ".heic" or ".heif")
+        {
+            return "iPhone HEIC photos cannot be shown in a browser. Save the photo as JPG first (e.g. take a screenshot of it).";
+        }
+
         if (!AllowedExtensions.Contains(extension))
         {
-            return "Upload a JPG, PNG or WebP picture.";
+            return "Upload a JPG, PNG, WebP, GIF or AVIF picture.";
         }
 
         if (file.Length == 0 || file.Length > MaxBytes)
@@ -25,7 +31,10 @@ public class ProjectImageStore(IWebHostEnvironment environment)
             return "The picture must be smaller than 2 MB.";
         }
 
-        if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        // Some browsers send an empty or generic content type, so only reject clear non-images
+        if (!string.IsNullOrEmpty(file.ContentType)
+            && file.ContentType != "application/octet-stream"
+            && !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
         {
             return "This file is not a picture.";
         }
