@@ -95,6 +95,7 @@ No database changes in Sprint 3, so no new migration.
 | **Help & support** | `/Home/Help`: FAQ and contact / bug-report links |
 | **Social media** | Instagram, LinkedIn, TikTok and YouTube links in the footer (replace them with your team's accounts) |
 
+| **Hero reveal effect** | On the home page, soft blobs follow the mouse and reveal a lime-tinted Osijek map behind the headline (inspired by the Lando Norris site). Replace `wwwroot/images/hero-reveal.webp` to show another picture |
 | **Design polish** | Project page in two columns with a sticky sidebar, pledges as cards with Accept/Decline, skill chips, live preview and picture preview in the project form, hours slider, styled Login/Register, pop-up messages, phone layout |
 
 Not added on purpose: sorting by payment currency – SkillPledge is about knowledge and time, money payments are a *Won't have*.
