@@ -428,3 +428,341 @@ body {
 html, body {
   overflow-x: hidden;
 }
+
+/* =====================================================================
+   Extra features: covers, profiles, pledge status, comments, helpers,
+   counter, empty states and dark mode
+   ===================================================================== */
+
+/* ---------- Project cover per category (the automatic "project image") ---------- */
+.sp-cover {
+  position: relative;
+  height: 86px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0.7rem 1.2rem;
+  color: var(--sp-ink);
+  overflow: hidden;
+}
+
+.sp-cover-lg {
+  height: 170px;
+  border-radius: var(--sp-radius);
+  padding: 1.2rem 1.6rem;
+}
+
+.sp-cover-emoji {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(-8deg);
+  font-size: 3.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.15));
+}
+
+.sp-cover-lg .sp-cover-emoji {
+  font-size: 6rem;
+  right: 2rem;
+}
+
+.sp-cover-label {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+.sp-cat-tech      { background: linear-gradient(135deg, #cbf902 0%, #7fe0c6 100%); }
+.sp-cat-business  { background: linear-gradient(135deg, #2d3126 0%, #5f6a3b 100%); }
+.sp-cat-creative  { background: linear-gradient(135deg, #ffb4d1 0%, #cbf902 100%); }
+.sp-cat-social    { background: linear-gradient(135deg, #ffd166 0%, #ff9f7a 100%); }
+.sp-cat-event     { background: linear-gradient(135deg, #b8a6ff 0%, #ff8fd2 100%); }
+.sp-cat-education { background: linear-gradient(135deg, #9fd8ff 0%, #cbf902 100%); }
+.sp-cat-other     { background: linear-gradient(135deg, #e4e3dc 0%, #c9cbbf 100%); }
+
+.sp-cat-business .sp-cover-label {
+  background: var(--sp-lime);
+}
+
+/* Links inside a card with a stretched link stay clickable */
+.card .sp-user-link {
+  position: relative;
+  z-index: 2;
+}
+
+.sp-user-link {
+  font-weight: 600;
+}
+
+/* ---------- Pledge status badges ---------- */
+.sp-pledge-pending {
+  background: #ffd166;
+  color: var(--sp-ink);
+}
+
+.sp-pledge-accepted {
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+}
+
+.sp-pledge-declined {
+  background: rgba(45, 49, 38, 0.12);
+  color: var(--sp-stone);
+  text-decoration: line-through;
+}
+
+/* ---------- Empty states ---------- */
+.sp-empty {
+  background: #fff;
+  border: 2px dashed rgba(45, 49, 38, 0.15);
+  border-radius: var(--sp-radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.sp-empty-icon {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 0.6rem;
+}
+
+/* ---------- Comments ---------- */
+.sp-comment {
+  background: #fff;
+  border-radius: 16px;
+  padding: 0.9rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06);
+}
+
+/* ---------- Top helpers ---------- */
+.sp-helper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06);
+}
+
+.sp-helper-rank {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  background: var(--sp-paper);
+  flex-shrink: 0;
+}
+
+.sp-helper-first {
+  background: var(--sp-lime);
+}
+
+/* ---------- Profile page ---------- */
+.sp-profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  background: var(--sp-ink);
+  color: var(--sp-paper);
+  border-radius: var(--sp-radius);
+  padding: 2rem;
+}
+
+.sp-profile-head h1 {
+  color: var(--sp-paper);
+}
+
+.sp-profile-bio {
+  color: rgba(244, 243, 241, 0.75);
+  max-width: 640px;
+}
+
+.sp-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Character counter ---------- */
+.sp-counter {
+  font-size: 0.75rem;
+  color: var(--sp-stone);
+  text-align: right;
+  margin-top: 0.25rem;
+}
+
+.sp-counter-near {
+  color: #d9480f;
+  font-weight: 700;
+}
+
+/* ---------- Light / dark toggle ---------- */
+.sp-theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(244, 243, 241, 0.3);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem !important;
+  line-height: 1.4;
+}
+
+.sp-theme-toggle:hover {
+  background: var(--sp-lime);
+}
+
+/* =====================================================================
+   Dark mode (html[data-bs-theme="dark"]): olive-black paper, light text
+   ===================================================================== */
+html[data-bs-theme="dark"] {
+  --sp-surface: #2d3126;
+  --sp-bg: #1c1f17;
+  --bs-body-bg: var(--sp-bg);
+  --bs-body-color: var(--sp-paper);
+  --bs-secondary-color: #a9ab9f;
+  --bs-border-color: rgba(244, 243, 241, 0.15);
+  --bs-link-color: var(--sp-paper);
+  --bs-link-color-rgb: 244, 243, 241;
+  --bs-link-hover-color: var(--sp-lime);
+  --bs-link-hover-color-rgb: 203, 249, 2;
+  --bs-emphasis-color: var(--sp-paper);
+  color-scheme: dark;
+}
+
+html[data-bs-theme="dark"] body {
+  background: var(--sp-bg);
+  color: var(--sp-paper);
+}
+
+html[data-bs-theme="dark"] a,
+html[data-bs-theme="dark"] .card-title a,
+html[data-bs-theme="dark"] .text-body {
+  color: var(--sp-paper) !important;
+}
+
+html[data-bs-theme="dark"] .text-muted {
+  color: #a9ab9f !important;
+}
+
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .sp-stat:not(.sp-stat-accent),
+html[data-bs-theme="dark"] .sp-comment,
+html[data-bs-theme="dark"] .sp-helper,
+html[data-bs-theme="dark"] .sp-empty,
+html[data-bs-theme="dark"] .list-group-item,
+html[data-bs-theme="dark"] .alert-info,
+html[data-bs-theme="dark"] .alert-light {
+  background: var(--sp-surface);
+  color: var(--sp-paper);
+  border-color: rgba(244, 243, 241, 0.12);
+}
+
+html[data-bs-theme="dark"] .sp-stat-accent,
+html[data-bs-theme="dark"] .sp-stat-accent .sp-stat-label {
+  color: var(--sp-ink);
+}
+
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select {
+  background-color: var(--sp-surface);
+  color: var(--sp-paper);
+  border-color: rgba(244, 243, 241, 0.2);
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary,
+html[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: var(--sp-paper);
+  --bs-btn-border-color: rgba(244, 243, 241, 0.5);
+  --bs-btn-hover-color: var(--sp-ink);
+  --bs-btn-hover-bg: var(--sp-lime);
+  --bs-btn-hover-border-color: var(--sp-lime);
+}
+
+html[data-bs-theme="dark"] .btn-primary,
+html[data-bs-theme="dark"] .btn-primary:hover {
+  color: var(--sp-ink) !important;
+}
+
+html[data-bs-theme="dark"] .badge.text-bg-light,
+html[data-bs-theme="dark"] .sp-helper-rank:not(.sp-helper-first) {
+  background: #3a3f31 !important;
+  color: var(--sp-paper) !important;
+}
+
+html[data-bs-theme="dark"] .badge.text-bg-success,
+html[data-bs-theme="dark"] .sp-pledge-accepted,
+html[data-bs-theme="dark"] .sp-pledge-pending,
+html[data-bs-theme="dark"] .sp-helper-first,
+html[data-bs-theme="dark"] .sp-cover {
+  color: var(--sp-ink) !important;
+}
+
+html[data-bs-theme="dark"] .sp-cover a {
+  color: var(--sp-ink) !important;
+}
+
+html[data-bs-theme="dark"] .progress {
+  --bs-progress-bg: rgba(244, 243, 241, 0.12);
+  --bs-progress-bar-bg: var(--sp-lime);
+}
+
+html[data-bs-theme="dark"] .progress-bar.bg-success {
+  background-color: var(--sp-lime) !important;
+}
+
+html[data-bs-theme="dark"] .table {
+  --bs-table-color: var(--sp-paper);
+}
+
+html[data-bs-theme="dark"] .sp-profile-head {
+  background: var(--sp-surface);
+}
+
+html[data-bs-theme="dark"] .sp-hero {
+  background: #14160f;
+}
+
+html[data-bs-theme="dark"] .sp-nav {
+  background: #14160f;
+}
+
+html[data-bs-theme="dark"] .sp-footer {
+  background: #14160f;
+}
+
+html[data-bs-theme="dark"] .sp-footer a,
+html[data-bs-theme="dark"] .sp-ticker a {
+  color: var(--sp-lime) !important;
+}
+
+html[data-bs-theme="dark"] .breadcrumb-item.active {
+  color: #a9ab9f;
+}
+
+/* Dark mode: keep dark text on lime/light hover backgrounds */
+html[data-bs-theme="dark"] .btn-outline-primary:hover,
+html[data-bs-theme="dark"] .btn-outline-secondary:hover,
+html[data-bs-theme="dark"] .sp-hero .btn-outline-light:hover,
+html[data-bs-theme="dark"] .sp-nav .nav-link:hover,
+html[data-bs-theme="dark"] .sp-nav .nav-link:focus {
+  color: var(--sp-ink) !important;
+}

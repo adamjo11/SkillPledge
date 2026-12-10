@@ -19,8 +19,10 @@ namespace SkillPledge.Controllers
                 ProjectCount = await context.Projects.CountAsync(),
                 OpenProjectCount = await context.Projects
                     .CountAsync(p => p.Status == ProjectStatus.Open && p.Deadline >= today),
-                PledgeCount = await context.Pledges.CountAsync(),
-                TotalHours = await context.Pledges.SumAsync(p => p.Hours),
+                PledgeCount = await context.Pledges.CountAsync(p => p.Status == PledgeStatus.Accepted),
+                TotalHours = await context.Pledges
+                    .Where(p => p.Status == PledgeStatus.Accepted)
+                    .SumAsync(p => p.Hours),
                 NewestOpenProjects = await context.Projects
                     .AsNoTracking()
                     .Include(p => p.Owner)
@@ -34,6 +36,7 @@ namespace SkillPledge.Controllers
             };
 
             model.MostWantedSkills = await GetMostWantedSkillsAsync(today);
+            model.TopHelpers = await GetTopHelpersAsync();
 
             return View(model);
         }
@@ -57,6 +60,20 @@ namespace SkillPledge.Controllers
                 .ThenBy(d => d.Name)
                 .Take(5)
                 .ToList();
+        }
+
+        // Top 5 students by accepted hours
+        private async Task<List<HelperStat>> GetTopHelpersAsync()
+        {
+            var rows = await context.Pledges
+                .Where(p => p.Status == PledgeStatus.Accepted)
+                .GroupBy(p => new { p.UserId, p.User!.UserName })
+                .Select(g => new { g.Key.UserId, g.Key.UserName, Hours = g.Sum(p => p.Hours), Count = g.Count() })
+                .OrderByDescending(r => r.Hours)
+                .Take(5)
+                .ToListAsync();
+
+            return rows.Select(r => new HelperStat(r.UserId, r.UserName ?? "unknown", r.Hours, r.Count)).ToList();
         }
 
         public IActionResult Privacy()

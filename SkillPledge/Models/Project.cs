@@ -19,6 +19,8 @@ public class Project
 
     public ProjectStatus Status { get; set; } = ProjectStatus.Open;
 
+    public ProjectCategory Category { get; set; } = ProjectCategory.Other;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     [Required]
@@ -27,4 +29,5 @@ public class Project
 
     public List<Skill> SkillsNeeded { get; set; } = [];
     public List<Pledge> Pledges { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
 }

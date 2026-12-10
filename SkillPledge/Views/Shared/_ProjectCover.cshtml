@@ -1,0 +1,7 @@
+@model Project
+
+@* Coloured cover band with the category icon – an automatic "project image" *@
+<div class="sp-cover @Model.Category.CssClass()">
+    <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
+    <span class="sp-cover-label">@Model.Category.DisplayName()</span>
+</div>

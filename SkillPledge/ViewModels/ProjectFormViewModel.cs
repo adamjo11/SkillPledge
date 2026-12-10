@@ -22,6 +22,8 @@ public class ProjectFormViewModel : IValidatableObject
     // Only shown on the Edit form
     public ProjectStatus Status { get; set; } = ProjectStatus.Open;
 
+    public ProjectCategory Category { get; set; } = ProjectCategory.Other;
+
     [Display(Name = "Skills needed")]
     public List<int> SelectedSkillIds { get; set; } = [];
 
