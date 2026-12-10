@@ -4,11 +4,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge.Data;
 using SkillPledge.Models;
+using SkillPledge.Services;
 using SkillPledge.ViewModels;
 
 namespace SkillPledge.Controllers;
 
-public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
+public class ProjectsController(
+    ApplicationDbContext context,
+    UserManager<IdentityUser> userManager,
+    ProjectImageStore images) : Controller
 {
     // GET: /Projects?search=...&skillId=...&sort=... – cards with search, skill filter and sort
     public async Task<IActionResult> Index(string? search, int? skillId, ProjectCategory? category, string? sort)
@@ -108,6 +112,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         }
 
         var skills = await GetSelectedSkillsAsync(model);
+        ValidateImage(model);
 
         if (!ModelState.IsValid)
         {
@@ -128,6 +133,11 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
 
         context.Projects.Add(project);
         await context.SaveChangesAsync();
+
+        if (model.Image is not null)
+        {
+            await images.SaveAsync(project.Id, model.Image);
+        }
 
         TempData["Success"] = $"Project \"{project.Title}\" was posted.";
         return RedirectToAction(nameof(Details), new { id = project.Id });
@@ -165,7 +175,8 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             Deadline = project.Deadline,
             Status = project.Status,
             Category = project.Category,
-            SelectedSkillIds = project.SkillsNeeded.Select(s => s.Id).ToList()
+            SelectedSkillIds = project.SkillsNeeded.Select(s => s.Id).ToList(),
+            CurrentImageUrl = images.GetUrl(project.Id)
         };
         await LoadSkillsAsync(model);
         return View(model);
@@ -200,9 +211,11 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         }
 
         var skills = await GetSelectedSkillsAsync(model);
+        ValidateImage(model);
 
         if (!ModelState.IsValid)
         {
+            model.CurrentImageUrl = images.GetUrl(id);
             await LoadSkillsAsync(model);
             return View(model);
         }
@@ -218,6 +231,15 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         project.SkillsNeeded.AddRange(skills);
 
         await context.SaveChangesAsync();
+
+        if (model.Image is not null)
+        {
+            await images.SaveAsync(project.Id, model.Image);
+        }
+        else if (model.RemoveImage)
+        {
+            images.Delete(project.Id);
+        }
 
         TempData["Success"] = "Your changes were saved.";
         return RedirectToAction(nameof(Details), new { id = project.Id });
@@ -270,6 +292,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
 
         context.Projects.Remove(project);
         await context.SaveChangesAsync();
+        images.Delete(project.Id);
 
         TempData["Success"] = $"Project \"{project.Title}\" was deleted.";
         return RedirectToAction(nameof(Index));
@@ -287,6 +310,21 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         }
 
         return skills;
+    }
+
+    // Adds a model error when the uploaded picture is not allowed
+    private void ValidateImage(ProjectFormViewModel model)
+    {
+        if (model.Image is null)
+        {
+            return;
+        }
+
+        var error = ProjectImageStore.Validate(model.Image);
+        if (error is not null)
+        {
+            ModelState.AddModelError(nameof(model.Image), error);
+        }
     }
 
     private async Task LoadSkillsAsync(ProjectFormViewModel model)

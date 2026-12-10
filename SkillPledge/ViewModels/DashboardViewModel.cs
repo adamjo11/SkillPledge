@@ -25,6 +25,9 @@ public class DashboardViewModel
     // Hours other students offered to my projects (accepted pledges)
     public int HoursReceived => MyProjects.Sum(p => p.TotalHours());
 
+    // Projects I support with an accepted pledge, and how many are finished
+    public TrackRecord Track => TrackRecord.FromPledges(MyPledges);
+
     // Hours I offered to other projects (not counting declined pledges)
     public int HoursOffered => MyPledges.Where(p => p.Status != PledgeStatus.Declined).Sum(p => p.Hours);
 }

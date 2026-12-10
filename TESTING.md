@@ -110,6 +110,12 @@ Demo students (all `Demo123!`): `anna@`, `ben@`, `luka@`, `zuzana@`, `kacper@`, 
 | 8.11 | Home page | "Top helpers" lists students with the most accepted hours | |
 | 8.12 | Type in the project description | Counter "x / 2000" under the field, orange near the limit | |
 | 8.13 | Click 🌙 in the menu, reload the page | Dark mode stays on; ☀️ switches back | |
+| 8.14 | Home page, profile page and My SkillPledge | Track bar "X projects supported · Y finished · Z still running" | |
+| 8.15 | Post a project with a JPG picture | The picture is the cover on the card and the project page | |
+| 8.16 | Upload a .pdf or a picture over 2 MB | Error "Upload a JPG, PNG or WebP picture." / "smaller than 2 MB", nothing saved | |
+| 8.17 | Edit the project, tick "Remove the current picture" | The coloured category cover is back | |
+| 8.18 | Click Help in the menu | FAQ opens and closes; "Contact support" and "Report a problem" open an e-mail | |
+| 8.19 | Look at the footer | Help & support, Privacy and the social media links | |
 
 ## 9. Errors
 

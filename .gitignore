@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Uploaded project pictures (created while the app runs)
+SkillPledge/wwwroot/uploads/

@@ -44,7 +44,7 @@
                             </li>
                         }
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Help">Help</a>
                         </li>
                     </ul>
                     <div class="d-flex align-items-center gap-1">
@@ -77,8 +77,19 @@
     </div>
 
     <footer class="footer sp-footer">
-        <div class="container">
-            &copy; 2026 - SkillPledge - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+                &copy; 2026 SkillPledge ·
+                <a asp-area="" asp-controller="Home" asp-action="Help">Help &amp; support</a> ·
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </span>
+            @* Social media – replace the links with your team's own accounts *@
+            <span class="sp-social">
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="SkillPledge on Instagram">Instagram</a>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="SkillPledge on LinkedIn">LinkedIn</a>
+                <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="SkillPledge on TikTok">TikTok</a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="SkillPledge on YouTube">YouTube</a>
+            </span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

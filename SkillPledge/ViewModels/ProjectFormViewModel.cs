@@ -24,6 +24,18 @@ public class ProjectFormViewModel : IValidatableObject
 
     public ProjectCategory Category { get; set; } = ProjectCategory.Other;
 
+    // Optional picture (JPG, PNG or WebP, max 2 MB)
+    [Display(Name = "Picture")]
+    public IFormFile? Image { get; set; }
+
+    // Edit form: remove the current picture
+    [Display(Name = "Remove the current picture")]
+    public bool RemoveImage { get; set; }
+
+    // Edit form: URL of the current picture, filled by the controller
+    [ValidateNever]
+    public string? CurrentImageUrl { get; set; }
+
     [Display(Name = "Skills needed")]
     public List<int> SelectedSkillIds { get; set; } = [];
 

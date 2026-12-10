@@ -35,6 +35,12 @@ namespace SkillPledge.Controllers
                     .ToListAsync()
             };
 
+            var supported = await context.Projects
+                .Where(p => p.Pledges.Any(pl => pl.Status == PledgeStatus.Accepted))
+                .Select(p => p.Status)
+                .ToListAsync();
+            model.Track = new TrackRecord(supported.Count, supported.Count(s => s == ProjectStatus.Completed));
+
             model.MostWantedSkills = await GetMostWantedSkillsAsync(today);
             model.TopHelpers = await GetTopHelpersAsync();
 
@@ -74,6 +80,12 @@ namespace SkillPledge.Controllers
                 .ToListAsync();
 
             return rows.Select(r => new HelperStat(r.UserId, r.UserName ?? "unknown", r.Hours, r.Count)).ToList();
+        }
+
+        // GET: /Home/Help – customer support: FAQ and contact
+        public IActionResult Help()
+        {
+            return View();
         }
 
         public IActionResult Privacy()

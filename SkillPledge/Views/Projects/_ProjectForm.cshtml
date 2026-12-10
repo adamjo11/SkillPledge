@@ -1,7 +1,7 @@
 @model ProjectFormViewModel
 
 @* Shared by Create and Edit *@
-<form asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@(Model.IsNew ? (int?)null : Model.Id)" method="post" style="max-width: 700px">
+<form asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@(Model.IsNew ? (int?)null : Model.Id)" method="post" enctype="multipart/form-data" style="max-width: 700px">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
     <div class="mb-3">
@@ -20,6 +20,23 @@
         <label asp-for="Category" class="form-label"></label>
         <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProjectCategory>()" class="form-select" style="max-width: 220px"></select>
         <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Image" class="form-label">Picture (optional)</label>
+        @if (Model.CurrentImageUrl is not null)
+        {
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <img src="@Model.CurrentImageUrl" alt="Current picture" class="sp-form-thumb" />
+                <div class="form-check">
+                    <input asp-for="RemoveImage" class="form-check-input" />
+                    <label asp-for="RemoveImage" class="form-check-label"></label>
+                </div>
+            </div>
+        }
+        <input asp-for="Image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <div class="form-text">JPG, PNG or WebP, max 2 MB. Without a picture the project gets a coloured cover for its category.</div>
+        <span asp-validation-for="Image" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
