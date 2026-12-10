@@ -33,7 +33,30 @@ namespace SkillPledge.Controllers
                     .ToListAsync()
             };
 
+            model.MostWantedSkills = await GetMostWantedSkillsAsync(today);
+
             return View(model);
+        }
+
+        // Top 5 skills that open projects still need (a skill with a pledge counts as covered)
+        private async Task<List<SkillDemand>> GetMostWantedSkillsAsync(DateOnly today)
+        {
+            var openProjects = await context.Projects
+                .AsNoTracking()
+                .Include(p => p.SkillsNeeded)
+                .Include(p => p.Pledges)
+                .Where(p => p.Status == ProjectStatus.Open && p.Deadline >= today)
+                .AsSplitQuery()
+                .ToListAsync();
+
+            return openProjects
+                .SelectMany(p => p.SkillsNeeded.Where(s => !p.IsSkillCovered(s.Id)))
+                .GroupBy(s => new { s.Id, s.Name })
+                .Select(g => new SkillDemand(g.Key.Id, g.Key.Name, g.Count()))
+                .OrderByDescending(d => d.ProjectCount)
+                .ThenBy(d => d.Name)
+                .Take(5)
+                .ToList();
         }
 
         public IActionResult Privacy()

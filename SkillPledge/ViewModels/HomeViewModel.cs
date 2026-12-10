@@ -10,4 +10,10 @@ public class HomeViewModel
     public int PledgeCount { get; set; }
     public int TotalHours { get; set; }
     public List<Project> NewestOpenProjects { get; set; } = [];
+
+    // Skills that the most open projects still need (not covered by a pledge yet)
+    public List<SkillDemand> MostWantedSkills { get; set; } = [];
 }
+
+// One row of "Most wanted skills": a skill and how many open projects still need it
+public record SkillDemand(int SkillId, string Name, int ProjectCount);
