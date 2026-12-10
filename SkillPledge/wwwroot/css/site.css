@@ -927,3 +927,408 @@ html[data-bs-theme="dark"] .sp-support-card .btn-primary {
 html[data-bs-theme="dark"] .sp-photo-label {
   color: var(--sp-ink) !important;
 }
+
+/* =====================================================================
+   Design polish: project page sidebar, pledge cards, form chips,
+   hours slider, login/register, toasts, mobile
+   ===================================================================== */
+.min-w-0 {
+  min-width: 0;
+}
+
+.sp-lead-text {
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+/* ---------- Small avatar with initials ---------- */
+.sp-avatar-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Sticky sidebar on the project page ---------- */
+@media (min-width: 992px) {
+  .sp-sidebar {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.sp-side-card {
+  background: #fff;
+  border-radius: var(--sp-radius);
+  padding: 1.4rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06), 0 8px 24px rgba(45, 49, 38, 0.06);
+}
+
+.sp-side-number {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.sp-side-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-stone);
+  margin-top: 0.3rem;
+}
+
+/* ---------- Pledge cards ---------- */
+.sp-pledge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: #fff;
+  border-radius: 18px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06);
+  border-left: 5px solid var(--sp-lime);
+}
+
+.sp-pledge-card-pending {
+  border-left-color: #ffd166;
+}
+
+.sp-pledge-card-declined {
+  border-left-color: rgba(45, 49, 38, 0.15);
+  opacity: 0.65;
+}
+
+.sp-pledge-hours {
+  text-align: center;
+  flex-shrink: 0;
+  min-width: 64px;
+}
+
+.sp-pledge-hours-number {
+  display: block;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.sp-pledge-hours-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-stone);
+}
+
+.sp-comment-form {
+  background: #fff;
+  border-radius: 18px;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06);
+}
+
+/* ---------- Forms: card, chips, steps, slider ---------- */
+.sp-form-card {
+  background: #fff;
+  border-radius: var(--sp-radius);
+  padding: 1.8rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06), 0 8px 24px rgba(45, 49, 38, 0.06);
+}
+
+.form-label {
+  font-weight: 700;
+}
+
+.sp-chip-toggle {
+  border: 1.5px solid rgba(45, 49, 38, 0.25);
+  background: #fff;
+  color: var(--sp-ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  letter-spacing: 0;
+}
+
+.sp-chip-toggle:hover {
+  border-color: var(--sp-ink);
+  background: var(--sp-paper);
+  color: var(--sp-ink);
+}
+
+.btn-check:checked + .sp-chip-toggle {
+  background: var(--sp-lime);
+  border-color: var(--sp-lime);
+  color: var(--sp-ink);
+}
+
+.btn-check:checked + .sp-chip-toggle::before {
+  content: "✓ ";
+}
+
+.btn-check:focus-visible + .sp-chip-toggle {
+  box-shadow: 0 0 0 0.25rem rgba(203, 249, 2, 0.6);
+}
+
+.sp-chip-lg {
+  font-size: 0.95rem;
+  padding: 0.55rem 1.1rem;
+}
+
+.sp-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--sp-ink);
+  color: var(--sp-lime);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+}
+
+.sp-hours-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+}
+
+.sp-hours-box .form-control {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+
+.form-range::-webkit-slider-thumb {
+  background: var(--sp-ink);
+}
+
+.form-range::-moz-range-thumb {
+  background: var(--sp-ink);
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--sp-lime);
+}
+
+.form-range::-moz-range-track {
+  background: var(--sp-lime);
+}
+
+.sp-preview-card:hover {
+  transform: none;
+}
+
+.sp-preview-desc {
+  word-break: break-word;
+}
+
+/* ---------- Login and Register ---------- */
+.sp-auth-intro {
+  text-align: center;
+  margin: 1.5rem 0 1rem;
+}
+
+.sp-wordmark-dark {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 2.4rem;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+
+.sp-auth > h1 {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.sp-auth .row {
+  justify-content: center;
+}
+
+.sp-auth .row > .col-md-4 {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: var(--sp-radius);
+  padding: 2rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06), 0 12px 32px rgba(45, 49, 38, 0.1);
+}
+
+/* External logins are not configured, so hide that column */
+.sp-auth .row > .col-md-6 {
+  display: none;
+}
+
+.sp-auth hr {
+  display: none;
+}
+
+.sp-auth h2 {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sp-stone);
+  text-align: center;
+  margin-bottom: 1.2rem;
+}
+
+.sp-auth .form-floating > .form-control {
+  border-radius: 12px;
+}
+
+.sp-auth-demo {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--sp-stone);
+  margin-top: 1.2rem;
+}
+
+/* ---------- Toast messages ---------- */
+.sp-toasts {
+  z-index: 1080;
+}
+
+.sp-toast {
+  border: 0;
+  border-radius: 14px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(45, 49, 38, 0.25);
+}
+
+.sp-toast-success {
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+}
+
+.sp-toast-warning {
+  background: #ffd166;
+  color: var(--sp-ink);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767.98px) {
+  .sp-hero {
+    padding: 3rem 0 2.5rem;
+  }
+
+  .sp-hero h1 {
+    font-size: 2.6rem;
+  }
+
+  footer.sp-footer.footer {
+    position: static;
+    white-space: normal;
+    line-height: 1.8;
+    padding: 1rem 0;
+  }
+
+  body {
+    margin-bottom: 0;
+  }
+
+  .sp-cover-lg {
+    height: 120px;
+  }
+
+  .sp-cover-lg .sp-cover-emoji {
+    font-size: 4rem;
+  }
+
+  .sp-profile-head {
+    padding: 1.4rem;
+  }
+
+  .sp-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.6rem;
+  }
+
+  .sp-stat-number {
+    font-size: 2rem;
+  }
+
+  .sp-form-card,
+  .sp-auth .row > .col-md-4 {
+    padding: 1.3rem;
+  }
+
+  .sp-pledge-card {
+    padding: 0.9rem;
+    gap: 0.75rem;
+  }
+
+  .sp-pledge-hours-number {
+    font-size: 1.4rem;
+  }
+
+  .sp-side-number {
+    font-size: 1.5rem;
+  }
+
+  .sp-wordmark-dark {
+    font-size: 1.8rem;
+  }
+
+  .toast-container.sp-toasts {
+    left: 0;
+    right: 0;
+  }
+}
+
+/* ---------- Dark mode for the polished parts ---------- */
+html[data-bs-theme="dark"] .sp-side-card,
+html[data-bs-theme="dark"] .sp-pledge-card,
+html[data-bs-theme="dark"] .sp-comment-form,
+html[data-bs-theme="dark"] .sp-form-card,
+html[data-bs-theme="dark"] .sp-auth .row > .col-md-4 {
+  background: var(--sp-surface);
+  color: var(--sp-paper);
+}
+
+html[data-bs-theme="dark"] .sp-chip-toggle {
+  background: transparent;
+  color: var(--sp-paper);
+  border-color: rgba(244, 243, 241, 0.3);
+}
+
+html[data-bs-theme="dark"] .btn-check:checked + .sp-chip-toggle,
+html[data-bs-theme="dark"] .sp-avatar-sm,
+html[data-bs-theme="dark"] .sp-toast {
+  color: var(--sp-ink);
+}
+
+html[data-bs-theme="dark"] .sp-step {
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+}
+
+.sp-auth-demo code {
+  color: var(--sp-ink);
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+}
+
+html[data-bs-theme="dark"] .sp-auth-demo code {
+  background: var(--sp-surface);
+  color: var(--sp-lime);
+}
