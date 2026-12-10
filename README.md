@@ -70,6 +70,11 @@ No database changes in Sprint 2, so no new migration.
 - Sort projects: newest, deadline soonest, most pledges
 - [TESTING.md](TESTING.md): QA checklist and bug report template · [PROMPTS.md](PROMPTS.md): AI prompts
 
+**Extra features**
+- **Recommended for you** on My SkillPledge: open projects that need skills you have offered before
+- **Most wanted skills** on the home page: the skills open projects still need, each linking to those projects
+- **Share a project**: copy link, WhatsApp and LinkedIn buttons on the project page
+
 No database changes in Sprint 3, so no new migration.
 
 ## How to run

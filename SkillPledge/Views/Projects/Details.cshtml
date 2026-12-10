@@ -5,6 +5,12 @@
     ViewData["Title"] = Model.Title;
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var isOwner = userId is not null && userId == Model.OwnerId;
+
+    // Share links: the full address of this project page
+    var shareUrl = Url.Action("Details", "Projects", new { id = Model.Id }, Context.Request.Scheme) ?? "";
+    var shareText = $"Help \"{Model.Title}\" on SkillPledge – back it with your knowledge instead of money:";
+    var whatsAppUrl = "https://wa.me/?text=" + Uri.EscapeDataString($"{shareText} {shareUrl}");
+    var linkedInUrl = "https://www.linkedin.com/sharing/share-offsite/?url=" + Uri.EscapeDataString(shareUrl);
 }
 
 <nav aria-label="breadcrumb">
@@ -62,6 +68,14 @@
         <a asp-controller="Pledges" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary mb-4">Offer your knowledge</a>
     }
 }
+
+@* Share the project – crowdfunding lives on sharing *@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+    <span class="text-muted small me-1">Share this project:</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary js-copy-link" data-url="@shareUrl">Copy link</button>
+    <a href="@whatsAppUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">WhatsApp</a>
+    <a href="@linkedInUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">LinkedIn</a>
+</div>
 
 <h2 class="h5">Pledges</h2>
 @if (!Model.Pledges.Any())
