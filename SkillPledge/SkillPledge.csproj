@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>aspnet-SkillPledge-3989bc64-d4b5-46fa-8c94-30c84cceb330</UserSecretsId>
+    <UserSecretsId>aspnet-SkillPledge-e04e97c7-7e22-4d42-b580-35d562358798</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

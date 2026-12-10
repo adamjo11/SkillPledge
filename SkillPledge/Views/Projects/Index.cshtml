@@ -1,50 +1,101 @@
-@model IEnumerable<Project>
+@model ProjectIndexViewModel
 
 @{
     ViewData["Title"] = "Projects";
+    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.SkillId is not null
+                   || Model.Category is not null || Model.Sort != "newest";
+    var categoryOptions = Enum.GetValues<ProjectCategory>()
+        .Select(c => new SelectListItem($"{c.Emoji()} {c.DisplayName()}", c.ToString(), c == Model.Category));
+    var sortOptions = new Dictionary<string, string>
+    {
+        ["newest"] = "Newest first",
+        ["deadline"] = "Deadline soonest",
+        ["pledges"] = "Most pledges"
+    };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
-    <div>
-        <h1 class="mb-1">Projects</h1>
-        <p class="text-muted mb-0">Find a project where your skills can make a difference.</p>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Projects</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">Post a project</a>
+    }
 </div>
 
-@if (!Model.Any())
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search title or description" aria-label="Search" />
+    </div>
+    <div class="col-md-2">
+        <select name="category" class="form-select" aria-label="Filter by category" asp-items="categoryOptions">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="skillId" class="form-select" aria-label="Filter by skill"
+                asp-items="@(new SelectList(Model.Skills, nameof(Skill.Id), nameof(Skill.Name), Model.SkillId))">
+            <option value="">All skills</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="sort" class="form-select" aria-label="Sort"
+                asp-items="@(new SelectList(sortOptions, "Key", "Value", Model.Sort))">
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+        @if (filtered)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Clear filters">✕</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Projects.Any())
 {
-    <div class="alert alert-info" role="status">There are no projects to show yet.</div>
+    <div class="sp-empty">
+        <div class="sp-empty-icon" aria-hidden="true">🔍</div>
+        <p class="mb-1 fw-semibold">No projects found</p>
+        <p class="text-muted small mb-3">Try another search word, category or skill.</p>
+        @if (filtered)
+        {
+            <a asp-action="Index" class="btn btn-outline-primary btn-sm">Show all projects</a>
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-action="Create" class="btn btn-primary btn-sm">Post the first project</a>
+        }
+    </div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var project in Model)
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var project in Model.Projects)
         {
-            <div class="col-md-6 col-xl-4">
-                <article class="card h-100 shadow-sm">
+            <div class="col">
+                <div class="card h-100 shadow-sm overflow-hidden">
+                    <partial name="_ProjectCover" model="project" />
                     <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                            <h2 class="h5 card-title mb-0">@project.Title</h2>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                <a asp-action="Details" asp-route-id="@project.Id" class="stretched-link text-decoration-none">@project.Title</a>
+                            </h5>
                             <partial name="_StatusBadge" model="project.Status" />
                         </div>
-                        <p class="card-text text-muted">@project.Description</p>
+                        <p class="card-text small mb-2">
+                            <span class="text-muted">By</span>
+                            <partial name="_UserLink" model="new UserLinkModel(project.OwnerId, project.Owner?.UserName)" />
+                            <span class="text-muted">· Deadline @project.Deadline.ToString("d MMM yyyy") ·</span>
+                            <partial name="_DeadlineInfo" model="project" />
+                        </p>
                         <div class="mb-3">
-                            @foreach (var skill in project.SkillsNeeded)
-                            {
-                                <span class="badge rounded-pill text-bg-light border me-1 mb-1">@skill.Name</span>
-                            }
+                            <partial name="_SkillChips" model="project" />
                         </div>
-                        <div class="small text-muted mt-auto">
-                            @if (project.Deadline.HasValue)
-                            {
-                                <div>Deadline: @project.Deadline.Value.ToString("MMM d, yyyy")</div>
-                            }
-                            <div>Posted @project.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</div>
+                        <div class="mt-auto">
+                            <partial name="_SkillsProgress" model="project" />
                         </div>
-                        <a class="btn btn-outline-primary mt-3 align-self-start"
-                           asp-action="Details" asp-route-id="@project.Id">View project</a>
                     </div>
-                </article>
+                </div>
             </div>
         }
     </div>

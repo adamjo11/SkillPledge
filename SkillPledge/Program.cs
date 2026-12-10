@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SkillPledge.Data;
+using SkillPledge.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,19 +14,18 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ProfileLookup>();
+builder.Services.AddSingleton<ProjectImageStore>();
 
 var app = builder.Build();
-
-if (app.Environment.IsDevelopment())
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    await DbSeeder.SeedAsync(scope.ServiceProvider);
-}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+
+    // Create/update the database and add demo data (Development only)
+    await DbSeeder.SeedAsync(app.Services);
 }
 else
 {
@@ -34,7 +34,15 @@ else
     app.UseHsts();
 }
 
+// Friendly pages for 404 and other status codes without content
+app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+
 app.UseHttpsRedirection();
+
+// Serves files added while the app runs (uploaded project pictures);
+// MapStaticAssets below only serves files that existed at build time.
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthorization();
