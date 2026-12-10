@@ -91,7 +91,7 @@ No database changes in Sprint 3, so no new migration.
 | **Character counter & empty states** | "120 / 2000" under long text fields; friendly empty screens |
 | **Dark mode** | 🌙 / ☀️ button in the menu, remembered in the browser |
 | **Track bar** | "X projects supported · Y finished" for the whole platform (home), each student (profile) and me (My SkillPledge) |
-| **Project pictures** | Optional upload (JPG/PNG/WebP, max 2 MB) when posting or editing a project; stored as a file in `wwwroot/uploads/projects`, no database column |
+| **Project pictures** | Optional upload (JPG/PNG/WebP/GIF/AVIF, max 2 MB) when posting or editing a project; stored as a file in `wwwroot/uploads/projects`, no database column |
 | **Help & support** | `/Home/Help`: FAQ and contact / bug-report links |
 | **Social media** | Instagram, LinkedIn, TikTok and YouTube links in the footer (replace them with your team's accounts) |
 

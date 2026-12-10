@@ -34,8 +34,8 @@
                 </div>
             </div>
         }
-        <input asp-for="Image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
-        <div class="form-text">JPG, PNG or WebP, max 2 MB. Without a picture the project gets a coloured cover for its category.</div>
+        <input asp-for="Image" type="file" class="form-control" accept="image/*" />
+        <div class="form-text">JPG, PNG, WebP, GIF or AVIF, max 2 MB. Without a picture the project gets a coloured cover for its category.</div>
         <span asp-validation-for="Image" class="text-danger"></span>
     </div>
 
