@@ -95,6 +95,8 @@ No database changes in Sprint 3, so no new migration.
 | **Help & support** | `/Home/Help`: FAQ and contact / bug-report links |
 | **Social media** | Instagram, LinkedIn, TikTok and YouTube links in the footer (replace them with your team's accounts) |
 
+| **Design polish** | Project page in two columns with a sticky sidebar, pledges as cards with Accept/Decline, skill chips, live preview and picture preview in the project form, hours slider, styled Login/Register, pop-up messages, phone layout |
+
 Not added on purpose: sorting by payment currency – SkillPledge is about knowledge and time, money payments are a *Won't have*.
 
 **Database:** this adds the tables `StudentProfiles` and `Comments` and the columns `Projects.Category` and `Pledges.Status`.
