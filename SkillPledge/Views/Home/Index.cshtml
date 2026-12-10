@@ -13,8 +13,11 @@
     ];
 }
 
-<section class="sp-hero">
+<section class="sp-hero" data-hero-reveal>
     <div class="sp-hero-blob"></div>
+    @* Reveal effect: moving the mouse uncovers a hidden picture (the Osijek map) in soft blobs.
+       Replace wwwroot/images/hero-reveal.webp to show another picture. *@
+    <canvas class="sp-hero-reveal" aria-hidden="true" data-reveal-src="@Url.Content("~/images/hero-reveal.webp")"></canvas>
     <div class="container position-relative">
         <p class="text-uppercase fw-bold small mb-3" style="letter-spacing: 0.2em; color: var(--sp-lime)">Crowdfunding · knowledge · time</p>
         <h1>Back projects<br />with <span class="sp-highlight">knowledge</span>,<br />not money.</h1>

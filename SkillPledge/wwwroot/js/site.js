@@ -214,3 +214,164 @@ document.querySelectorAll('.toast[data-sp-toast]').forEach((element) => {
         window.bootstrap.Toast.getOrCreateInstance(element, { delay: 4500 }).show();
     }
 });
+
+// Home hero reveal effect: soft blobs follow the mouse and uncover a hidden picture
+// (lime-tinted). On touch screens or when the mouse rests, a small blob drifts by itself.
+// Fast: the blobs are drawn on a small mask (1/4 size) with soft gradients and scaled up once.
+(() => {
+    const hero = document.querySelector('[data-hero-reveal]');
+    const canvas = hero && hero.querySelector('.sp-hero-reveal');
+    if (!canvas || !canvas.getContext) {
+        return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const mask = document.createElement('canvas');
+    const maskCtx = mask.getContext('2d');
+    const maskScale = 0.25;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const image = new Image();
+    const blobs = [];
+    const maxBlobs = 160;
+    let tinted = null;
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let last = null;
+    let lastMove = 0;
+    let lastIdleBlob = 0;
+    let lastFrame = 0;
+    let visible = true;
+
+    // The picture scaled to cover the hero and tinted lime once (not every frame)
+    const buildTinted = () => {
+        if (!image.naturalWidth || !width) {
+            return;
+        }
+        tinted = document.createElement('canvas');
+        tinted.width = canvas.width;
+        tinted.height = canvas.height;
+        const t = tinted.getContext('2d');
+        const scale = Math.max(tinted.width / image.naturalWidth, tinted.height / image.naturalHeight);
+        const w = image.naturalWidth * scale;
+        const h = image.naturalHeight * scale;
+        t.drawImage(image, (tinted.width - w) / 2, (tinted.height - h) / 2, w, h);
+        t.globalCompositeOperation = 'multiply';
+        t.fillStyle = '#cbf902';
+        t.fillRect(0, 0, tinted.width, tinted.height);
+    };
+
+    const resize = () => {
+        const rect = hero.getBoundingClientRect();
+        ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        mask.width = Math.max(1, Math.round(width * maskScale));
+        mask.height = Math.max(1, Math.round(height * maskScale));
+        buildTinted();
+    };
+
+    // life goes from 1 to 0; decay = how much life is lost per second
+    const addBlob = (x, y, size, decay = 0.75) => {
+        blobs.push({ x, y, r: size * (0.8 + Math.random() * 0.4), life: 1, decay });
+        if (blobs.length > maxBlobs) {
+            blobs.shift();
+        }
+    };
+
+    // Fill the gap between two mouse positions so the trail has no holes
+    const addTrail = (x, y) => {
+        if (last) {
+            const dx = x - last.x;
+            const dy = y - last.y;
+            const steps = Math.min(8, Math.floor(Math.hypot(dx, dy) / 22));
+            for (let i = 1; i <= steps; i++) {
+                addBlob(last.x + (dx * i) / (steps + 1), last.y + (dy * i) / (steps + 1), 90);
+            }
+        }
+        addBlob(x, y, 100);
+        last = { x, y };
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') {
+            return;
+        }
+        const rect = hero.getBoundingClientRect();
+        addTrail(event.clientX - rect.left, event.clientY - rect.top);
+        lastMove = performance.now();
+    });
+
+    hero.addEventListener('pointerleave', () => { last = null; });
+
+    const draw = (now) => {
+        requestAnimationFrame(draw);
+        const seconds = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+        lastFrame = now;
+        if (!visible || !tinted) {
+            return;
+        }
+
+        // Nobody is moving the mouse: a small blob drifts slowly on the right side
+        if (now - lastMove > 2500 && now - lastIdleBlob > 70) {
+            lastIdleBlob = now;
+            const t = now / 1000;
+            const x = width * (0.76 + 0.14 * Math.sin(t * 0.35));
+            const y = height * (0.5 + 0.25 * Math.sin(t * 0.7));
+            addBlob(x, y, Math.min(75, width * 0.09), 1.2);
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!blobs.length) {
+            return;
+        }
+
+        // 1. Soft blobs on the small mask (radial gradients = soft edges, no blur filter)
+        maskCtx.clearRect(0, 0, mask.width, mask.height);
+        for (const blob of blobs) {
+            const x = blob.x * maskScale;
+            const y = blob.y * maskScale;
+            const r = blob.r * maskScale * (1.25 - 0.3 * blob.life);
+            const a = Math.min(1, blob.life * 1.5);
+            const gradient = maskCtx.createRadialGradient(x, y, 0, x, y, r);
+            gradient.addColorStop(0, `rgba(255,255,255,${a})`);
+            gradient.addColorStop(0.5, `rgba(255,255,255,${a * 0.8})`);
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            maskCtx.fillStyle = gradient;
+            maskCtx.beginPath();
+            maskCtx.arc(x, y, r, 0, Math.PI * 2);
+            maskCtx.fill();
+            blob.life -= blob.decay * seconds;
+        }
+
+        // 2. Scale the mask up (smooth), then keep the tinted picture only where the mask is
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.drawImage(tinted, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+
+        while (blobs.length && blobs[0].life <= 0) {
+            blobs.shift();
+        }
+    };
+
+    if (reducedMotion) {
+        return;
+    }
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(hero);
+    }
+
+    window.addEventListener('resize', resize);
+    image.onload = () => {
+        resize();
+        requestAnimationFrame(draw);
+    };
+    image.src = canvas.dataset.revealSrc;
+})();
