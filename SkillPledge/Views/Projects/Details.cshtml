@@ -34,9 +34,10 @@
 @* Big cover: the project picture, or the category icon *@
 @if (imageUrl is not null)
 {
-    <div class="sp-cover sp-cover-lg sp-cover-photo @Model.Category.CssClass() mb-4" style="background-image: url('@imageUrl')">
-        <span class="sp-cover-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
-    </div>
+    <figure class="sp-photo @Model.Category.CssClass() mb-4">
+        <img src="@imageUrl" alt="Picture of @Model.Title" />
+        <span class="sp-cover-label sp-photo-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
+    </figure>
 }
 else
 {

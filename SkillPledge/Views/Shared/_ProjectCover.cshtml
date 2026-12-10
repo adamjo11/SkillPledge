@@ -8,8 +8,9 @@
 
 @if (imageUrl is not null)
 {
-    <div class="sp-cover sp-cover-photo @Model.Category.CssClass()" style="background-image: url('@imageUrl')">
-        <span class="sp-cover-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
+    <div class="sp-card-photo @Model.Category.CssClass()">
+        <img src="@imageUrl" alt="Picture of @Model.Title" loading="lazy" />
+        <span class="sp-cover-label sp-photo-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
     </div>
 }
 else

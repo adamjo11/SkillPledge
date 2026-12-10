@@ -879,3 +879,51 @@ html[data-bs-theme="dark"] .sp-support-card {
 html[data-bs-theme="dark"] .sp-support-card .btn-primary {
   color: var(--sp-ink) !important;
 }
+
+/* ---------- Whole project pictures (no cropping) ---------- */
+/* Project page: the full picture at its own proportions, category colour around narrow pictures */
+.sp-photo {
+  position: relative;
+  margin: 0;
+  border-radius: var(--sp-radius);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sp-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  width: auto;
+  height: auto;
+}
+
+/* Cards: the whole picture fits inside the frame */
+.sp-card-photo {
+  position: relative;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sp-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sp-photo-label {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.8rem;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--sp-ink);
+}
+
+html[data-bs-theme="dark"] .sp-photo-label {
+  color: var(--sp-ink) !important;
+}
