@@ -35,6 +35,54 @@
     </div>
 </div>
 
+@* Recommended for you: projects that need skills I offered before *@
+<h2 class="h4 mb-1">Recommended for you</h2>
+<p class="text-muted small mb-3">Open projects that need skills you have already offered elsewhere.</p>
+
+@if (!Model.MySkillIds.Any())
+{
+    <div class="alert alert-light border mb-5">
+        Offer your knowledge to a project once, and we will recommend more projects that need your skills.
+        <a asp-controller="Projects" asp-action="Index">Browse projects</a>
+    </div>
+}
+else if (!Model.Recommended.Any())
+{
+    <div class="alert alert-light border mb-5">No new matches right now – check again later.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
+        @foreach (var project in Model.Recommended)
+        {
+            var matching = project.SkillsNeeded
+                .Where(s => Model.MySkillIds.Contains(s.Id))
+                .OrderBy(s => s.Name)
+                .Select(s => s.Name);
+            <div class="col">
+                <div class="card h-100 border-primary-subtle shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h6 card-title">
+                            <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="stretched-link text-decoration-none">@project.Title</a>
+                        </h3>
+                        <p class="small mb-2">
+                            <span class="text-muted">By @(project.Owner?.UserName ?? "unknown") ·</span>
+                            <partial name="_DeadlineInfo" model="project" />
+                        </p>
+                        <p class="small mb-3">
+                            <span class="badge text-bg-primary">Matches your skills</span>
+                            @string.Join(", ", matching)
+                        </p>
+                        <div class="mt-auto">
+                            <partial name="_SkillsProgress" model="project" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
 @* My projects with their progress *@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">My projects</h2>
