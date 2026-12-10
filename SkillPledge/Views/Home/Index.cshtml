@@ -4,21 +4,46 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
-    <h1 class="display-5 fw-bold">Back projects with knowledge, not money</h1>
-    <p class="lead col-lg-8">
-        On SkillPledge, students post projects that need skills. Students from other fields back them
-        with their knowledge and time – a pledge is one skill plus the hours you offer.
-    </p>
-    <div class="d-flex flex-wrap gap-2">
-        <a asp-controller="Projects" asp-action="Index" class="btn btn-primary btn-lg">Browse projects</a>
-        @if (User.Identity?.IsAuthenticated == true)
+@{
+    // Words for the scrolling ticker under the hero (shown twice for a seamless loop)
+    string[] tickerWords =
+    [
+        "Marketing", "Web development", "Graphic design", "Business plan", "UX design", "Data analysis",
+        "Financial planning", "Legal advice", "Social media", "Photography & video", "Copywriting", "Mobile development"
+    ];
+}
+
+<section class="sp-hero">
+    <div class="sp-hero-blob"></div>
+    <div class="container position-relative">
+        <p class="text-uppercase fw-bold small mb-3" style="letter-spacing: 0.2em; color: var(--sp-lime)">Crowdfunding · knowledge · time</p>
+        <h1>Back projects<br />with <span class="sp-highlight">knowledge</span>,<br />not money.</h1>
+        <p class="lead mb-4">
+            Students post projects that need skills. Students from other fields back them with their knowledge
+            and time – a pledge is one skill plus the hours you offer.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Projects" asp-action="Index" class="btn btn-primary btn-lg">Browse projects</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Projects" asp-action="Create" class="btn btn-outline-light btn-lg">Post a project</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg">Join SkillPledge</a>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="sp-ticker" aria-hidden="true">
+    <div class="sp-ticker-track">
+        @for (var round = 0; round < 2; round++)
         {
-            <a asp-controller="Projects" asp-action="Create" class="btn btn-outline-primary btn-lg">Post a project</a>
-        }
-        else
-        {
-            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">Join SkillPledge</a>
+            foreach (var word in tickerWords)
+            {
+                <span>@word</span><span>✦</span>
+            }
         }
     </div>
 </div>
@@ -26,27 +51,27 @@
 @* Live numbers *@
 <div class="row row-cols-2 row-cols-md-4 g-3 mb-5 text-center">
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.ProjectCount</div>
-            <div class="text-muted small">Projects</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.ProjectCount</div>
+            <div class="sp-stat-label">Projects</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold text-success">@Model.OpenProjectCount</div>
-            <div class="text-muted small">Open projects</div>
+        <div class="sp-stat sp-stat-accent">
+            <div class="sp-stat-number">@Model.OpenProjectCount</div>
+            <div class="sp-stat-label">Open projects</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.PledgeCount</div>
-            <div class="text-muted small">Pledges</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.PledgeCount</div>
+            <div class="sp-stat-label">Pledges</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.TotalHours</div>
-            <div class="text-muted small">Hours of knowledge offered</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.TotalHours</div>
+            <div class="sp-stat-label">Hours of knowledge</div>
         </div>
     </div>
 </div>
