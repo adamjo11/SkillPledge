@@ -120,7 +120,7 @@ Demo students (all `Demo123!`): `anna@`, `ben@`, `luka@`, `zuzana@`, `kacper@`, 
 | 8.21 | As the owner, look at a pending pledge card | Yellow edge, "✓ Accept" and "Decline" on the card | |
 | 8.22 | Post a project: type a title, pick a category and skills, choose a picture | The live preview card on the right changes while you type; the picture shows before you post | |
 | 8.23 | Offer your knowledge: click a skill chip, move the hours slider, click "10 h" | Chip turns lime with ✓; slider and number stay the same | |
-| 8.24 | Open Login and Register | Centred white card with the SkillPledge logo; demo account hint below | |
+| 8.24 | Open Login and Register | Centred white card with the SkillPledge logo; no "Use another service" column | |
 | 8.25 | Accept a pledge | A lime pop-up "Pledge accepted…" appears bottom right and disappears after a few seconds | |
 | 8.26 | Open the site on a phone (or browser width < 768 px, F12 → device toolbar) | Menu collapses, the project button is under the description, footer below the content | |
 

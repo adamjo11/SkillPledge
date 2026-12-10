@@ -1158,21 +1158,27 @@ html[data-bs-theme="dark"] .sp-photo-label {
 
 .sp-auth .row {
   justify-content: center;
+  margin-left: 0;
+  margin-right: 0;
 }
 
-.sp-auth .row > .col-md-4 {
-  flex: 0 0 auto;
+/* The first column holds the login/register form: one centred white card
+   (selected by position, so it works whatever column class the Identity page uses) */
+.sp-auth .row > :first-child {
+  flex: 0 0 100%;
   width: 100%;
   max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
   background: #fff;
   border-radius: var(--sp-radius);
   padding: 2rem;
   box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06), 0 12px 32px rgba(45, 49, 38, 0.1);
 }
 
-/* External logins are not configured, so hide that column */
-.sp-auth .row > .col-md-6 {
-  display: none;
+/* External logins ("Use another service to log in") are not used: hide every other column */
+.sp-auth .row > :not(:first-child) {
+  display: none !important;
 }
 
 .sp-auth hr {
@@ -1267,7 +1273,7 @@ html[data-bs-theme="dark"] .sp-photo-label {
   }
 
   .sp-form-card,
-  .sp-auth .row > .col-md-4 {
+  .sp-auth .row > :first-child {
     padding: 1.3rem;
   }
 
@@ -1299,7 +1305,7 @@ html[data-bs-theme="dark"] .sp-side-card,
 html[data-bs-theme="dark"] .sp-pledge-card,
 html[data-bs-theme="dark"] .sp-comment-form,
 html[data-bs-theme="dark"] .sp-form-card,
-html[data-bs-theme="dark"] .sp-auth .row > .col-md-4 {
+html[data-bs-theme="dark"] .sp-auth .row > :first-child {
   background: var(--sp-surface);
   color: var(--sp-paper);
 }
