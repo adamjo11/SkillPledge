@@ -80,13 +80,24 @@ Tester: ______________ Date: ______________ Computer: ______________
 | 6.3 | As Ben, open My SkillPledge | His pledges with project, skill, hours and total | |
 | 6.4 | As Ben, withdraw a pledge on My SkillPledge | Back on My SkillPledge with a success message, totals updated | |
 
-## 7. Errors
+## 7. Extra features
 
 | # | Steps | Expected result | ✅/❌ |
 |---|---|---|---|
-| 7.1 | Open `/Projects/Details/99999` | Friendly "Page not found" page with links | |
-| 7.2 | Open `/this/does/not/exist` | Friendly "Page not found" page | |
-| 7.3 | Open `/Projects/Details/abc` | "Page not found", no crash | |
+| 7.1 | As a new user without pledges, open My SkillPledge | "Recommended for you" asks you to offer your knowledge once | |
+| 7.2 | As Ben (pledged Marketing), open My SkillPledge after Anna posts an open project that needs Marketing | Anna's project appears under "Recommended for you" with "Matches your skills: Marketing" | |
+| 7.3 | Open the home page | "Most wanted skills" shows up to 5 skills with the number of open projects that still need them | |
+| 7.4 | Click a skill under "Most wanted skills" | Projects list filtered by that skill | |
+| 7.5 | On a project page, click "Copy link" and paste it in a new tab | The same project page opens; the button showed "Link copied ✓" | |
+| 7.6 | Click "WhatsApp" and "LinkedIn" | A new tab opens with the project link ready to share | |
+
+## 8. Errors
+
+| # | Steps | Expected result | ✅/❌ |
+|---|---|---|---|
+| 8.1 | Open `/Projects/Details/99999` | Friendly "Page not found" page with links | |
+| 8.2 | Open `/this/does/not/exist` | Friendly "Page not found" page | |
+| 8.3 | Open `/Projects/Details/abc` | "Page not found", no crash | |
 
 ---
 

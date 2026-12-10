@@ -51,6 +51,31 @@
     </div>
 </div>
 
+@* Most wanted skills: where your knowledge is needed most *@
+@if (Model.MostWantedSkills.Any())
+{
+    var max = Model.MostWantedSkills.Max(d => d.ProjectCount);
+    <div class="mb-5">
+        <h2 class="h4 mb-1">Most wanted skills</h2>
+        <p class="text-muted small mb-3">Skills that open projects still need – click one to see those projects.</p>
+        <div class="d-flex flex-column gap-2" style="max-width: 600px">
+            @foreach (var demand in Model.MostWantedSkills)
+            {
+                var percent = demand.ProjectCount * 100 / max;
+                <a asp-controller="Projects" asp-action="Index" asp-route-skillId="@demand.SkillId" class="text-decoration-none text-body">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">@demand.Name</span>
+                        <span class="text-muted">@demand.ProjectCount @(demand.ProjectCount == 1 ? "project" : "projects")</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="@demand.Name" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100" style="height: 10px">
+                        <div class="progress-bar" style="width: @(percent)%"></div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">Newest open projects</h2>
     <a asp-controller="Projects" asp-action="Index">See all projects →</a>
