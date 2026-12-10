@@ -13,12 +13,12 @@ By the end of the week, any student can post a project, find projects where thei
 
 | Name | University | Study field | Role |
 |---|---|---|---|
-| Jens de Cree | | | Product owner |
-| Domenik Sosic | | | Developer |
-| Adam Jovanović | | | Developer |
-| Mihnea-Cristian Vilciu | | | UX & design |
-| Gabriela Ryciuk | | | UX & design |
-| Tamina Zamfir | | | Business & pitch |
+| Jens de Cree | UCLL | Finance and Insurance | Product owner |
+| Domenik Sosic | HdM | Industrial Engineering | Developer |
+| Adam Jovanović | EFOS | Business and Informatics | Developer |
+| Mihnea-Cristian Vilciu | ASE | Management Informatics | UX & design |
+| Gabriela Ryciuk | PB | Management | UX & design |
+| Tamina Zamfir | ASE | Management Informatics | Business & pitch |
 
 
 Scrum Master (all teams): Ena Matanović, EFOS
