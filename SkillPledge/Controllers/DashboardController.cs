@@ -37,6 +37,8 @@ public class DashboardController(ApplicationDbContext context, UserManager<Ident
         };
 
         model.MySkillIds = model.MyPledges.Select(p => p.SkillId).ToHashSet();
+        model.HasProfile = await context.StudentProfiles.AnyAsync(p => p.UserId == userId);
+        model.UserId = userId ?? string.Empty;
         model.Recommended = await GetRecommendationsAsync(userId, model.MySkillIds);
 
         return View(model);
@@ -70,8 +72,7 @@ public class DashboardController(ApplicationDbContext context, UserManager<Ident
             .Select(p => new
             {
                 Project = p,
-                Matches = p.SkillsNeeded.Count(s => mySkillIds.Contains(s.Id)
-                                                    && !p.Pledges.Any(pl => pl.UserId == userId && pl.SkillId == s.Id))
+                Matches = p.SkillsNeeded.Count(s => mySkillIds.Contains(s.Id) && !p.HasActivePledge(userId, s.Id))
             })
             .Where(x => x.Matches > 0)
             .OrderByDescending(x => x.Matches)

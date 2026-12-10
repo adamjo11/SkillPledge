@@ -10,7 +10,7 @@
     <p class="mb-1">Are you sure you want to delete <strong>@Model.Title</strong>?</p>
     @if (Model.Pledges.Any())
     {
-        <p class="mb-0">Its @Model.Pledges.Count pledge(s) will be deleted too.</p>
+        <p class="mb-0">Its @Model.Pledges.Count pledge(s) and all comments will be deleted too.</p>
     }
     else
     {

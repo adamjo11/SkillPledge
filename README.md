@@ -77,6 +77,23 @@ No database changes in Sprint 2, so no new migration.
 
 No database changes in Sprint 3, so no new migration.
 
+## After Sprint 3 – profiles, categories and more
+
+| Feature | What it does |
+|---|---|
+| **Student profiles** | Name, university, study field, country and bio (`/Profiles/Edit`); public profile page with projects and knowledge given; names instead of e-mails everywhere |
+| **Project categories** | Tech, Business, Creative, Social, Event, Education – chosen in the form, shown on every card, filter on the projects list |
+| **Project covers** | Automatic coloured cover with the category icon on cards and the project page |
+| **Pledge status** | New pledges are *Pending*; the owner accepts or declines them. Only accepted pledges count for the progress bar, hours and Top helpers |
+| **Questions & comments** | Logged-in students ask questions under a project; the author or the owner can delete them |
+| **Top helpers** | Home page: the 5 students with the most accepted hours |
+| **Realistic demo data** | 7 international students (fictional) with profiles, 12 projects from different fields, 17 pledges, comments – added to existing databases too ("top-up" seeder) |
+| **Character counter & empty states** | "120 / 2000" under long text fields; friendly empty screens |
+| **Dark mode** | 🌙 / ☀️ button in the menu, remembered in the browser |
+
+**Database:** this adds the tables `StudentProfiles` and `Comments` and the columns `Projects.Category` and `Pledges.Status`.
+Migration: `Add-Migration AddProfilesCategoriesPledgeStatusComments -OutputDir Data/Migrations`. Existing projects get the category *Other* (the demo ones get their real category) and existing pledges get *Accepted*.
+
 ## How to run
 
 ### Windows lab computer
@@ -126,6 +143,7 @@ Replace `[PASSWORD]` with your own strong password (at least 8 characters with u
 | Sprint 1 – foundation | Claude (Anthropic) | Wrote `.github/copilot-instructions.md` (team rules for Copilot), the models `Project`, `Skill`, `Pledge`, the `ApplicationDbContext` relationships, `DbSeeder` with demo data and the first Projects pages ("Plan B" from AGENT_PROMPTS.md) | Created the migration `AddSkillPledgeDomain` in Visual Studio, ran the app and checked every acceptance criterion of US1 and US3 in the browser |
 | Sprint 1 – README | Claude | Wrote the "How to run" section, the backlog table and this README | Checked and edited the texts |
 | Sprint 2 – CRUD and pledges | Claude | Wrote Create / Edit / Delete with view models, the owner checks, `PledgesController`, the skills-covered progress bar, search and filter | Tested the full path in the browser: post, edit, pledge, withdraw, delete |
+| After Sprint 3 – profiles, categories, pledge status, comments, dark mode | Claude | Wrote the models, controllers, views, CSS and the top-up demo data | Created the migration in Visual Studio and tested every feature |
 | Sprint 3 – QA and polish | Claude | Fixed rule gaps (deadline, duplicate pledges), added `ProjectRules.cs`, My SkillPledge, the home page numbers, sorting, the friendly 404 page and `TESTING.md` | Tested with `TESTING.md` |
 | Setup and debugging | Claude | Explained the Visual Studio workloads, Git in Visual Studio and why the migration command failed | Followed the steps and reported the errors |
 

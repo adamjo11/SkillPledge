@@ -5,12 +5,21 @@
     ViewData["Title"] = Model.Title;
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var isOwner = userId is not null && userId == Model.OwnerId;
+    var returnUrl = Url.Action("Details", new { id = Model.Id });
 
     // Share links: the full address of this project page
     var shareUrl = Url.Action("Details", "Projects", new { id = Model.Id }, Context.Request.Scheme) ?? "";
     var shareText = $"Help \"{Model.Title}\" on SkillPledge – back it with your knowledge instead of money:";
     var whatsAppUrl = "https://wa.me/?text=" + Uri.EscapeDataString($"{shareText} {shareUrl}");
     var linkedInUrl = "https://www.linkedin.com/sharing/share-offsite/?url=" + Uri.EscapeDataString(shareUrl);
+
+    // The owner sees every pledge; others do not see declined pledges of other students
+    var visiblePledges = Model.Pledges
+        .Where(p => isOwner || p.Status != PledgeStatus.Declined || p.UserId == userId)
+        .OrderBy(p => p.Status == PledgeStatus.Pending ? 0 : 1)
+        .ThenByDescending(p => p.CreatedAt)
+        .ToList();
+    var pendingCount = Model.PendingCount();
 }
 
 <nav aria-label="breadcrumb">
@@ -20,8 +29,14 @@
     </ol>
 </nav>
 
+@* Big cover with the category icon *@
+<div class="sp-cover sp-cover-lg @Model.Category.CssClass() mb-4">
+    <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
+    <span class="sp-cover-label">@Model.Category.DisplayName()</span>
+</div>
+
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
         <h1 class="mb-0">@Model.Title</h1>
         <partial name="_StatusBadge" model="Model.Status" />
     </div>
@@ -34,11 +49,13 @@
     }
 </div>
 <p>
-    <span class="text-muted">By @(Model.Owner?.UserName ?? "unknown") · Deadline @Model.Deadline.ToString("d MMM yyyy") ·</span>
+    <span class="text-muted">By</span>
+    <partial name="_UserLink" model="new UserLinkModel(Model.OwnerId, Model.Owner?.UserName)" />
+    <span class="text-muted">· Deadline @Model.Deadline.ToString("d MMM yyyy") ·</span>
     <partial name="_DeadlineInfo" model="Model" />
 </p>
 
-<p style="white-space: pre-line">@Model.Description</p>
+<p style="white-space: pre-line" class="fs-6">@Model.Description</p>
 
 <h2 class="h5 mt-4">Skills needed</h2>
 <div class="mb-2">
@@ -61,7 +78,7 @@
     }
     else if (userId is null)
     {
-        <p><a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })">Log in</a> to offer your knowledge.</p>
+        <p><a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@returnUrl">Log in</a> to offer your knowledge.</p>
     }
     else
     {
@@ -70,57 +87,136 @@
 }
 
 @* Share the project – crowdfunding lives on sharing *@
-<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap align-items-center gap-2 mb-5">
     <span class="text-muted small me-1">Share this project:</span>
     <button type="button" class="btn btn-sm btn-outline-secondary js-copy-link" data-url="@shareUrl">Copy link</button>
     <a href="@whatsAppUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">WhatsApp</a>
     <a href="@linkedInUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">LinkedIn</a>
 </div>
 
-<h2 class="h5">Pledges</h2>
-@if (!Model.Pledges.Any())
+<div class="d-flex align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0">Pledges</h2>
+    @if (isOwner && pendingCount > 0)
+    {
+        <span class="badge rounded-pill sp-pledge-pending">@pendingCount waiting for you</span>
+    }
+</div>
+
+@if (!visiblePledges.Any())
 {
-    <p class="text-muted">No pledges yet.</p>
+    <div class="sp-empty mb-4">
+        <div class="sp-empty-icon" aria-hidden="true">🙌</div>
+        <p class="mb-1 fw-semibold">No pledges yet</p>
+        <p class="text-muted small mb-0">
+            @(isOwner ? "Share your project to find students with the skills you need." : "Be the first to back this project with your knowledge.")
+        </p>
+    </div>
 }
 else
 {
-    <table class="table table-sm align-middle">
-        <thead>
-            <tr>
-                <th>Student</th>
-                <th>Skill</th>
-                <th class="text-end">Hours</th>
-                <th>Message</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var pledge in Model.Pledges.OrderByDescending(p => p.CreatedAt))
-            {
+    <div class="table-responsive mb-4">
+        <table class="table table-sm align-middle">
+            <thead>
                 <tr>
-                    <td>@(pledge.User?.UserName ?? "unknown")</td>
-                    <td>@pledge.Skill?.Name</td>
-                    <td class="text-end">@pledge.Hours</td>
-                    <td class="text-muted">@pledge.Message</td>
-                    <td class="text-end">
-                        @if (pledge.UserId == userId)
-                        {
-                            <form asp-controller="Pledges" asp-action="Withdraw" asp-route-id="@pledge.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
-                            </form>
-                        }
-                    </td>
+                    <th>Student</th>
+                    <th>Skill</th>
+                    <th class="text-end">Hours</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="2">Total</th>
-                <th class="text-end">@Model.TotalHours()</th>
-                <th colspan="2"></th>
-            </tr>
-        </tfoot>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var pledge in visiblePledges)
+                {
+                    <tr>
+                        <td><partial name="_UserLink" model="new UserLinkModel(pledge.UserId, pledge.User?.UserName)" /></td>
+                        <td>@pledge.Skill?.Name</td>
+                        <td class="text-end">@pledge.Hours</td>
+                        <td class="text-muted">@pledge.Message</td>
+                        <td><partial name="_PledgeStatusBadge" model="pledge.Status" /></td>
+                        <td class="text-end text-nowrap">
+                            @if (isOwner && pledge.Status != PledgeStatus.Accepted)
+                            {
+                                <form asp-controller="Pledges" asp-action="Accept" asp-route-id="@pledge.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-primary">Accept</button>
+                                </form>
+                            }
+                            @if (isOwner && pledge.Status == PledgeStatus.Pending)
+                            {
+                                <form asp-controller="Pledges" asp-action="Decline" asp-route-id="@pledge.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Decline</button>
+                                </form>
+                            }
+                            @if (pledge.UserId == userId)
+                            {
+                                <form asp-controller="Pledges" asp-action="Withdraw" asp-route-id="@pledge.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="2">Accepted hours</th>
+                    <th class="text-end">@Model.TotalHours()</th>
+                    <th colspan="3"></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+@* Questions and comments *@
+<h2 class="h5 mt-5" id="comments">Questions &amp; comments (@Model.Comments.Count)</h2>
+
+@if (userId is not null)
+{
+    <form asp-controller="Comments" asp-action="Create" method="post" class="mb-4" style="max-width: 700px">
+        <input type="hidden" name="ProjectId" value="@Model.Id" />
+        <label for="comment-text" class="form-label visually-hidden">Your comment</label>
+        <textarea id="comment-text" name="Text" class="form-control mb-2" rows="3" maxlength="1000" data-counter
+                  placeholder="Ask a question or leave a comment…" required></textarea>
+        <button type="submit" class="btn btn-primary btn-sm">Post comment</button>
+    </form>
+}
+else
+{
+    <p><a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@returnUrl">Log in</a> to ask a question.</p>
+}
+
+@if (!Model.Comments.Any())
+{
+    <p class="text-muted small">No questions yet – ask the first one.</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-3 mb-4" style="max-width: 700px">
+        @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+        {
+            <div class="sp-comment">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div class="small">
+                        <partial name="_UserLink" model="new UserLinkModel(comment.UserId, comment.User?.UserName)" />
+                        @if (comment.UserId == Model.OwnerId)
+                        {
+                            <span class="badge rounded-pill text-bg-primary ms-1">Owner</span>
+                        }
+                        <span class="text-muted">· @comment.CreatedAt.ToString("d MMM yyyy HH:mm")</span>
+                    </div>
+                    @if (comment.UserId == userId || isOwner)
+                    {
+                        <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post">
+                            <button type="submit" class="btn btn-link btn-sm text-muted p-0">Delete</button>
+                        </form>
+                    }
+                </div>
+                <p class="mb-0" style="white-space: pre-line">@comment.Text</p>
+            </div>
+        }
+    </div>
 }
 
 <a asp-action="Index" class="btn btn-outline-secondary mt-2">Back to projects</a>

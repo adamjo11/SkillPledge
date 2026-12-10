@@ -10,6 +10,8 @@ namespace SkillPledge.Data
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<Skill> Skills => Set<Skill>();
         public DbSet<Pledge> Pledges => Set<Pledge>();
+        public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
+        public DbSet<Comment> Comments => Set<Comment>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -22,6 +24,12 @@ namespace SkillPledge.Data
                 project.Property(p => p.Status)
                     .HasConversion<string>()
                     .HasMaxLength(20);
+
+                // Category as text; existing projects get "Other"
+                project.Property(p => p.Category)
+                    .HasConversion<string>()
+                    .HasMaxLength(20)
+                    .HasDefaultValue(ProjectCategory.Other);
 
                 // A user who owns projects cannot be deleted
                 project.HasOne(p => p.Owner)
@@ -65,6 +73,38 @@ namespace SkillPledge.Data
                     .OnDelete(DeleteBehavior.Restrict);
 
                 pledge.ToTable(t => t.HasCheckConstraint("CK_Pledges_Hours", "[Hours] BETWEEN 1 AND 200"));
+
+                // Status as text; pledges that existed before get "Accepted".
+                // Sentinel = Accepted, so a new pledge with Pending is saved as Pending (not replaced by the default).
+                pledge.Property(p => p.Status)
+                    .HasConversion<string>()
+                    .HasMaxLength(20)
+                    .HasDefaultValue(PledgeStatus.Accepted)
+                    .HasSentinel(PledgeStatus.Accepted);
+            });
+
+            builder.Entity<StudentProfile>(profile =>
+            {
+                // One profile per user; deleting the user deletes the profile
+                profile.HasIndex(p => p.UserId).IsUnique();
+                profile.HasOne(p => p.User)
+                    .WithMany()
+                    .HasForeignKey(p => p.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<Comment>(comment =>
+            {
+                // Delete a project -> its comments are deleted; users with comments cannot be deleted
+                comment.HasOne(c => c.Project)
+                    .WithMany(p => p.Comments)
+                    .HasForeignKey(c => c.ProjectId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                comment.HasOne(c => c.User)
+                    .WithMany()
+                    .HasForeignKey(c => c.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

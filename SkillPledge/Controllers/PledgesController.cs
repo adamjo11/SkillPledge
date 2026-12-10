@@ -75,7 +75,7 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
                 ModelState.AddModelError(nameof(model.SkillId), "Choose one of the skills this project needs.");
             }
             // No duplicate pledges: one student offers a skill to a project only once
-            else if (project.Pledges.Any(p => p.UserId == userId && p.SkillId == model.SkillId))
+            else if (project.HasActivePledge(userId, model.SkillId.Value))
             {
                 ModelState.AddModelError(nameof(model.SkillId), "You have already offered this skill to this project.");
             }
@@ -93,11 +93,12 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
             UserId = userId,
             SkillId = model.SkillId!.Value,
             Hours = model.Hours,
-            Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim()
+            Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim(),
+            Status = PledgeStatus.Pending
         });
         await context.SaveChangesAsync();
 
-        TempData["Success"] = $"Thank you! You offered {model.Hours} hours to \"{project.Title}\".";
+        TempData["Success"] = $"Thank you! You offered {model.Hours} hours to \"{project.Title}\". The owner will accept or decline your pledge.";
         return RedirectToAction("Details", "Projects", new { id = project.Id });
     }
 
@@ -121,6 +122,47 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         await context.SaveChangesAsync();
 
         TempData["Success"] = "Your pledge was withdrawn.";
+
+        if (Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
+        return RedirectToAction("Details", "Projects", new { id = pledge.ProjectId });
+    }
+
+    // POST: /Pledges/Accept/7 – only the project owner
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> Accept(int id, string? returnUrl) =>
+        SetStatusAsync(id, PledgeStatus.Accepted, "Pledge accepted – thank them for backing your project!", returnUrl);
+
+    // POST: /Pledges/Decline/7 – only the project owner
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> Decline(int id, string? returnUrl) =>
+        SetStatusAsync(id, PledgeStatus.Declined, "Pledge declined.", returnUrl);
+
+    private async Task<IActionResult> SetStatusAsync(int id, PledgeStatus status, string message, string? returnUrl)
+    {
+        var pledge = await context.Pledges
+            .Include(p => p.Project)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pledge?.Project is null)
+        {
+            return NotFound();
+        }
+
+        if (pledge.Project.OwnerId != userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        pledge.Status = status;
+        await context.SaveChangesAsync();
+
+        TempData["Success"] = message;
 
         if (Url.IsLocalUrl(returnUrl))
         {
@@ -165,7 +207,7 @@ public class PledgesController(ApplicationDbContext context, UserManager<Identit
         var userId = userManager.GetUserId(User);
         model.ProjectTitle = project.Title;
         model.AvailableSkills = project.SkillsNeeded
-            .Where(s => !project.Pledges.Any(p => p.UserId == userId && p.SkillId == s.Id))
+            .Where(s => !project.HasActivePledge(userId, s.Id))
             .OrderBy(s => s.Name)
             .ToList();
     }

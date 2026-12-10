@@ -14,9 +14,17 @@ public class DashboardViewModel
     // The skill ids I have offered somewhere (to highlight matches)
     public HashSet<int> MySkillIds { get; set; } = [];
 
-    // Hours other students offered to my projects
+    public string UserId { get; set; } = string.Empty;
+
+    // Show a "complete your profile" hint when false
+    public bool HasProfile { get; set; }
+
+    // Pledges on my projects that wait for my answer
+    public int PendingOnMyProjects => MyProjects.Sum(p => p.PendingCount());
+
+    // Hours other students offered to my projects (accepted pledges)
     public int HoursReceived => MyProjects.Sum(p => p.TotalHours());
 
-    // Hours I offered to other projects
-    public int HoursOffered => MyPledges.Sum(p => p.Hours);
+    // Hours I offered to other projects (not counting declined pledges)
+    public int HoursOffered => MyPledges.Where(p => p.Status != PledgeStatus.Declined).Sum(p => p.Hours);
 }

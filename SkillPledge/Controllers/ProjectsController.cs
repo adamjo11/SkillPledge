@@ -11,7 +11,7 @@ namespace SkillPledge.Controllers;
 public class ProjectsController(ApplicationDbContext context, UserManager<IdentityUser> userManager) : Controller
 {
     // GET: /Projects?search=...&skillId=...&sort=... – cards with search, skill filter and sort
-    public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
+    public async Task<IActionResult> Index(string? search, int? skillId, ProjectCategory? category, string? sort)
     {
         IQueryable<Project> query = context.Projects
             .AsNoTracking()
@@ -30,11 +30,16 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             query = query.Where(p => p.SkillsNeeded.Any(s => s.Id == skillId));
         }
 
+        if (category is not null)
+        {
+            query = query.Where(p => p.Category == category);
+        }
+
         // newest (default), deadline = soonest first, pledges = most pledges first
         query = sort switch
         {
             "deadline" => query.OrderBy(p => p.Deadline).ThenByDescending(p => p.CreatedAt),
-            "pledges" => query.OrderByDescending(p => p.Pledges.Count).ThenByDescending(p => p.CreatedAt),
+            "pledges" => query.OrderByDescending(p => p.Pledges.Count(pl => pl.Status == PledgeStatus.Accepted)).ThenByDescending(p => p.CreatedAt),
             _ => query.OrderByDescending(p => p.CreatedAt)
         };
 
@@ -43,6 +48,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             Projects = await query.AsSplitQuery().ToListAsync(),
             Search = search,
             SkillId = skillId,
+            Category = category,
             Sort = sort is "deadline" or "pledges" ? sort : "newest",
             Skills = await context.Skills.AsNoTracking().OrderBy(s => s.Name).ToListAsync()
         };
@@ -64,6 +70,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             .Include(p => p.SkillsNeeded)
             .Include(p => p.Pledges).ThenInclude(pl => pl.User)
             .Include(p => p.Pledges).ThenInclude(pl => pl.Skill)
+            .Include(p => p.Comments).ThenInclude(c => c.User)
             .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -114,6 +121,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             Description = model.Description.Trim(),
             Deadline = model.Deadline,
             Status = ProjectStatus.Open,
+            Category = model.Category,
             OwnerId = userManager.GetUserId(User)!,
             SkillsNeeded = skills
         };
@@ -156,6 +164,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
             Description = project.Description,
             Deadline = project.Deadline,
             Status = project.Status,
+            Category = project.Category,
             SelectedSkillIds = project.SkillsNeeded.Select(s => s.Id).ToList()
         };
         await LoadSkillsAsync(model);
@@ -202,6 +211,7 @@ public class ProjectsController(ApplicationDbContext context, UserManager<Identi
         project.Description = model.Description.Trim();
         project.Deadline = model.Deadline;
         project.Status = model.Status;
+        project.Category = model.Category;
 
         // Replace the needed skills with the selection
         project.SkillsNeeded.Clear();

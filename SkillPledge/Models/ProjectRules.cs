@@ -15,11 +15,22 @@ public static class ProjectRules
     public static bool AcceptsPledges(this Project project) =>
         project.Status == ProjectStatus.Open && !project.IsDeadlinePassed();
 
+    // Only pledges the owner accepted count for progress and hours
+    public static IEnumerable<Pledge> AcceptedPledges(this Project project) =>
+        project.Pledges.Where(p => p.Status == PledgeStatus.Accepted);
+
+    public static int PendingCount(this Project project) =>
+        project.Pledges.Count(p => p.Status == PledgeStatus.Pending);
+
     public static bool IsSkillCovered(this Project project, int skillId) =>
-        project.Pledges.Any(p => p.SkillId == skillId);
+        project.AcceptedPledges().Any(p => p.SkillId == skillId);
 
     public static int CoveredSkillCount(this Project project) =>
         project.SkillsNeeded.Count(s => project.IsSkillCovered(s.Id));
 
-    public static int TotalHours(this Project project) => project.Pledges.Sum(p => p.Hours);
+    public static int TotalHours(this Project project) => project.AcceptedPledges().Sum(p => p.Hours);
+
+    // A student cannot offer the same skill twice (a declined pledge may be offered again)
+    public static bool HasActivePledge(this Project project, string? userId, int skillId) =>
+        project.Pledges.Any(p => p.UserId == userId && p.SkillId == skillId && p.Status != PledgeStatus.Declined);
 }

@@ -24,5 +24,7 @@ public class Pledge
     [MaxLength(500)]
     public string? Message { get; set; }
 
+    public PledgeStatus Status { get; set; } = PledgeStatus.Pending;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

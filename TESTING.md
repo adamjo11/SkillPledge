@@ -91,13 +91,33 @@ Tester: ______________ Date: ______________ Computer: ______________
 | 7.5 | On a project page, click "Copy link" and paste it in a new tab | The same project page opens; the button showed "Link copied ✓" | |
 | 7.6 | Click "WhatsApp" and "LinkedIn" | A new tab opens with the project link ready to share | |
 
-## 8. Errors
+## 8. Profiles, categories, pledge status, comments, dark mode
+
+Demo students (all `Demo123!`): `anna@`, `ben@`, `luka@`, `zuzana@`, `kacper@`, `ioana@`, `marta@skillpledge.test`
 
 | # | Steps | Expected result | ✅/❌ |
 |---|---|---|---|
-| 8.1 | Open `/Projects/Details/99999` | Friendly "Page not found" page with links | |
-| 8.2 | Open `/this/does/not/exist` | Friendly "Page not found" page | |
-| 8.3 | Open `/Projects/Details/abc` | "Page not found", no crash | |
+| 8.1 | Open Projects | Cards show names (e.g. "Luka Horvat") instead of e-mails, and a coloured cover with a category icon | |
+| 8.2 | Filter by category "Event" | Only event projects, e.g. "Advent music festival on the Drava" | |
+| 8.3 | Click a student's name | Profile page with university, study field, country, bio, projects and knowledge given | |
+| 8.4 | Register a new account, open My SkillPledge | "Complete your profile" hint; Edit profile saves and shows the profile | |
+| 8.5 | Post a project with category "Education" | Education cover on the card and the project page | |
+| 8.6 | As Ben, pledge a skill to Anna's project | Status *Pending*; the progress bar does not change yet | |
+| 8.7 | As Anna, open that project | "1 waiting for you"; Accept → *Accepted*, progress bar and hours grow | |
+| 8.8 | As Anna, decline a pending pledge | *Declined*; other students do not see it; Ben may offer that skill again | |
+| 8.9 | As Ben, open `/Projects/Details/<Anna's project>` and post a comment | Comment appears with Ben's name; Anna sees a Delete link on it | |
+| 8.10 | Post an empty comment | Warning "Write a comment first." | |
+| 8.11 | Home page | "Top helpers" lists students with the most accepted hours | |
+| 8.12 | Type in the project description | Counter "x / 2000" under the field, orange near the limit | |
+| 8.13 | Click 🌙 in the menu, reload the page | Dark mode stays on; ☀️ switches back | |
+
+## 9. Errors
+
+| # | Steps | Expected result | ✅/❌ |
+|---|---|---|---|
+| 9.1 | Open `/Projects/Details/99999` | Friendly "Page not found" page with links | |
+| 9.2 | Open `/this/does/not/exist` | Friendly "Page not found" page | |
+| 9.3 | Open `/Projects/Details/abc` | "Page not found", no crash | |
 
 ---
 
