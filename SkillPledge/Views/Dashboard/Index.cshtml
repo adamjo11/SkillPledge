@@ -10,27 +10,27 @@
 @* My totals *@
 <div class="row row-cols-2 row-cols-md-4 g-3 mb-5 text-center">
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.MyProjects.Count</div>
-            <div class="text-muted small">My projects</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.MyProjects.Count</div>
+            <div class="sp-stat-label">My projects</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.HoursReceived</div>
-            <div class="text-muted small">Hours offered to my projects</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.HoursReceived</div>
+            <div class="sp-stat-label">Hours offered to my projects</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.MyPledges.Count</div>
-            <div class="text-muted small">My pledges</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.MyPledges.Count</div>
+            <div class="sp-stat-label">My pledges</div>
         </div>
     </div>
     <div class="col">
-        <div class="border rounded-3 p-3 h-100">
-            <div class="fs-2 fw-bold">@Model.HoursOffered</div>
-            <div class="text-muted small">Hours I offered</div>
+        <div class="sp-stat">
+            <div class="sp-stat-number">@Model.HoursOffered</div>
+            <div class="sp-stat-label">Hours I offered</div>
         </div>
     </div>
 </div>
