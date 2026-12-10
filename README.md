@@ -90,6 +90,12 @@ No database changes in Sprint 3, so no new migration.
 | **Realistic demo data** | 7 international students (fictional) with profiles, 12 projects from different fields, 17 pledges, comments – added to existing databases too ("top-up" seeder) |
 | **Character counter & empty states** | "120 / 2000" under long text fields; friendly empty screens |
 | **Dark mode** | 🌙 / ☀️ button in the menu, remembered in the browser |
+| **Track bar** | "X projects supported · Y finished" for the whole platform (home), each student (profile) and me (My SkillPledge) |
+| **Project pictures** | Optional upload (JPG/PNG/WebP, max 2 MB) when posting or editing a project; stored as a file in `wwwroot/uploads/projects`, no database column |
+| **Help & support** | `/Home/Help`: FAQ and contact / bug-report links |
+| **Social media** | Instagram, LinkedIn, TikTok and YouTube links in the footer (replace them with your team's accounts) |
+
+Not added on purpose: sorting by payment currency – SkillPledge is about knowledge and time, money payments are a *Won't have*.
 
 **Database:** this adds the tables `StudentProfiles` and `Comments` and the columns `Projects.Category` and `Pledges.Status`.
 Migration: `Add-Migration AddProfilesCategoriesPledgeStatusComments -OutputDir Data/Migrations`. Existing projects get the category *Other* (the demo ones get their real category) and existing pledges get *Accepted*.

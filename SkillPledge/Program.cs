@@ -15,6 +15,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ProfileLookup>();
+builder.Services.AddSingleton<ProjectImageStore>();
 
 var app = builder.Build();
 
@@ -37,6 +38,11 @@ else
 app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 
 app.UseHttpsRedirection();
+
+// Serves files added while the app runs (uploaded project pictures);
+// MapStaticAssets below only serves files that existed at build time.
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthorization();

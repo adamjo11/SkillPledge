@@ -13,4 +13,6 @@ public class ProfilePageViewModel
     public List<Pledge> AcceptedPledges { get; set; } = [];
 
     public int HoursOffered => AcceptedPledges.Sum(p => p.Hours);
+
+    public TrackRecord Track => TrackRecord.FromPledges(AcceptedPledges);
 }

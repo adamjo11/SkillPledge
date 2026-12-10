@@ -1,5 +1,6 @@
 @using System.Security.Claims
 @model Project
+@inject ProjectImageStore Images
 
 @{
     ViewData["Title"] = Model.Title;
@@ -20,6 +21,7 @@
         .ThenByDescending(p => p.CreatedAt)
         .ToList();
     var pendingCount = Model.PendingCount();
+    var imageUrl = Images.GetUrl(Model.Id);
 }
 
 <nav aria-label="breadcrumb">
@@ -29,11 +31,20 @@
     </ol>
 </nav>
 
-@* Big cover with the category icon *@
-<div class="sp-cover sp-cover-lg @Model.Category.CssClass() mb-4">
-    <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
-    <span class="sp-cover-label">@Model.Category.DisplayName()</span>
-</div>
+@* Big cover: the project picture, or the category icon *@
+@if (imageUrl is not null)
+{
+    <div class="sp-cover sp-cover-lg sp-cover-photo @Model.Category.CssClass() mb-4" style="background-image: url('@imageUrl')">
+        <span class="sp-cover-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
+    </div>
+}
+else
+{
+    <div class="sp-cover sp-cover-lg @Model.Category.CssClass() mb-4">
+        <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
+        <span class="sp-cover-label">@Model.Category.DisplayName()</span>
+    </div>
+}
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
     <div class="d-flex align-items-center gap-2 flex-wrap">

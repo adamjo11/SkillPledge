@@ -11,6 +11,9 @@ public class HomeViewModel
     public int TotalHours { get; set; }
     public List<Project> NewestOpenProjects { get; set; } = [];
 
+    // Projects that got at least one accepted pledge, and how many of them are finished
+    public TrackRecord Track { get; set; } = new(0, 0);
+
     // Skills that the most open projects still need (not covered by a pledge yet)
     public List<SkillDemand> MostWantedSkills { get; set; } = [];
 

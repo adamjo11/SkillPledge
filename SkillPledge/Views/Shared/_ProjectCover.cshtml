@@ -1,7 +1,21 @@
 @model Project
+@inject ProjectImageStore Images
 
-@* Coloured cover band with the category icon – an automatic "project image" *@
-<div class="sp-cover @Model.Category.CssClass()">
-    <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
-    <span class="sp-cover-label">@Model.Category.DisplayName()</span>
-</div>
+@* Project picture if uploaded, otherwise a coloured cover with the category icon *@
+@{
+    var imageUrl = Images.GetUrl(Model.Id);
+}
+
+@if (imageUrl is not null)
+{
+    <div class="sp-cover sp-cover-photo @Model.Category.CssClass()" style="background-image: url('@imageUrl')">
+        <span class="sp-cover-label">@Model.Category.Emoji() @Model.Category.DisplayName()</span>
+    </div>
+}
+else
+{
+    <div class="sp-cover @Model.Category.CssClass()">
+        <span class="sp-cover-emoji" aria-hidden="true">@Model.Category.Emoji()</span>
+        <span class="sp-cover-label">@Model.Category.DisplayName()</span>
+    </div>
+}

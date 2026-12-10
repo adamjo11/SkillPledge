@@ -766,3 +766,116 @@ html[data-bs-theme="dark"] .sp-nav .nav-link:hover,
 html[data-bs-theme="dark"] .sp-nav .nav-link:focus {
   color: var(--sp-ink) !important;
 }
+
+/* ---------- Project pictures ---------- */
+.sp-cover-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+.sp-cover-photo .sp-cover-label {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.sp-form-thumb {
+  width: 120px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* ---------- Track bar ---------- */
+.sp-track {
+  background: #fff;
+  border-radius: var(--sp-radius);
+  padding: 1.2rem 1.4rem;
+  box-shadow: 0 1px 2px rgba(45, 49, 38, 0.06);
+}
+
+.sp-track-number {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.sp-track-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-stone);
+  margin-left: 0.3rem;
+}
+
+/* ---------- Help page ---------- */
+.sp-faq .accordion-item {
+  border: 0;
+  border-radius: 14px !important;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sp-faq .accordion-button {
+  font-weight: 700;
+  background: #fff;
+  color: var(--sp-ink);
+  box-shadow: none;
+}
+
+.sp-faq .accordion-button:not(.collapsed) {
+  background: var(--sp-lime);
+  color: var(--sp-ink);
+}
+
+.sp-support-card {
+  background: var(--sp-ink);
+  color: var(--sp-paper);
+  border-radius: var(--sp-radius);
+  padding: 2rem;
+}
+
+.sp-support-card h2 {
+  color: var(--sp-paper);
+}
+
+/* ---------- Footer social links ---------- */
+.sp-social {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sp-social a {
+  border: 1px solid rgba(244, 243, 241, 0.25);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  text-decoration: none;
+  line-height: 1.6;
+  font-size: 0.8rem;
+}
+
+.sp-social a:hover {
+  background: var(--sp-lime);
+  color: var(--sp-ink) !important;
+}
+
+/* Dark mode for the new parts */
+html[data-bs-theme="dark"] .sp-track,
+html[data-bs-theme="dark"] .sp-faq .accordion-item,
+html[data-bs-theme="dark"] .sp-faq .accordion-button.collapsed {
+  background: var(--sp-surface);
+  color: var(--sp-paper);
+}
+
+html[data-bs-theme="dark"] .sp-faq .accordion-button:not(.collapsed) {
+  color: var(--sp-ink) !important;
+}
+
+html[data-bs-theme="dark"] .sp-support-card {
+  background: #14160f;
+}
+
+html[data-bs-theme="dark"] .sp-support-card .btn-primary {
+  color: var(--sp-ink) !important;
+}
