@@ -1,5 +1,4 @@
-﻿@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -71,10 +70,6 @@
                 </div>
             }
             @RenderBody()
-            @if (isAuthPage && HostEnvironment.EnvironmentName == "Development")
-            {
-                <p class="sp-auth-demo">Demo: <code>anna@skillpledge.test</code> / <code>Demo123!</code></p>
-            }
         </main>
     </div>
 
