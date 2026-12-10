@@ -425,8 +425,10 @@ body {
   margin-bottom: 80px;
 }
 
+/* Stop the full-width hero from causing a sideways scrollbar.
+   "clip" instead of "hidden": hidden turns the page into a scroll box and breaks the sticky sidebar. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* =====================================================================
@@ -960,8 +962,10 @@ html[data-bs-theme="dark"] .sp-photo-label {
 /* ---------- Sticky sidebar on the project page ---------- */
 @media (min-width: 992px) {
   .sp-sidebar {
+    position: -webkit-sticky;
     position: sticky;
     top: 1.5rem;
+    z-index: 5;
   }
 }
 
